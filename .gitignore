@@ -1,0 +1,29 @@
+# Python & environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/
+
+# Large raw data & model caches
+data/
+*.parquet
+*.h5ad
+*.h5mu
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.npz
+
+# Track compact self-contained benchmark bundle (<5 MB) and summary tables
+!benchmarks/**/*.npz
+!benchmarks/**/*.json
+!benchmarks/**/*.gz
+!results/summary_*.json
+!results/summary_*.csv
