@@ -80,7 +80,18 @@ def evaluate_op3_folds(
     prior_mat = None
     rollout_mat = None
     completed_sample_keys = None
-    if priors_path is not None and priors_path.exists():
+    if priors_path is not None:
+        if not priors_path.exists():
+            alt_partial = priors_path.with_suffix(".partial.npz")
+            if alt_partial.exists():
+                print(f"WARNING: {priors_path} not found; falling back to partial checkpoint {alt_partial}")
+                priors_path = alt_partial
+            else:
+                avail = list(priors_path.parent.glob("*.npz")) if priors_path.parent.exists() else []
+                raise FileNotFoundError(
+                    f"Priors file '{priors_path}' does not exist! Available .npz files in "
+                    f"'{priors_path.parent}': {[str(p) for p in avail]}"
+                )
         p_npz = np.load(priors_path, allow_pickle=True)
         if "sample_keys" in p_npz:
             p_keys = [str(k) for k in p_npz["sample_keys"]]
@@ -96,10 +107,10 @@ def evaluate_op3_folds(
 
         done_mask_p = p_npz["done_mask"].astype(bool) if "done_mask" in p_npz else np.ones(len(p_keys), dtype=bool)
         completed_sample_keys = {k for k, ok in zip(p_keys, done_mask_p) if ok}
-        if len(completed_sample_keys) < len(p_keys):
-            print(
-                f"NOTE: Evaluating PARTIAL checkpoint ({len(completed_sample_keys)}/{len(p_keys)} prompts completed). "
-                "Only completed cell types/samples will be scored."
+        print(f"Loaded CellGemma priors from {priors_path} ({len(completed_sample_keys)}/{len(p_keys)} prompts completed).")
+        if len(completed_sample_keys) < 25:
+            raise RuntimeError(
+                f"Only {len(completed_sample_keys)} prompts completed in {priors_path}; need at least ~25 in one cell type to score."
             )
 
         key_map = {k: i for i, k in enumerate(p_keys)}
