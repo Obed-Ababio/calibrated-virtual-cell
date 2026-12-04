@@ -2,6 +2,24 @@
   "overall_all_celltypes": [
     {
       "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0262988818,
+      "pearson_delta_top50": 0.0518095556,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0328484768,
+      "pearson_delta_top50": 0.0472920515,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
       "anchor_design": "random",
       "method": "Chem_DeltaSAR_NoPrior",
       "pearson_delta_all": 0.034663675,
@@ -24,6 +42,123 @@
       "method": "Morgan_Ridge",
       "pearson_delta_all": 0.0173284624,
       "pearson_delta_top50": 0.0186854797,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813994,
+      "pearson_delta_top50": 0.0159569155,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813993,
+      "pearson_delta_top50": 0.0159504638,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813993,
+      "pearson_delta_top50": 0.015855272,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0058829572,
+      "pearson_delta_top50": 0.0078827341,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0004489272,
+      "pearson_delta_top50": 0.0041506976,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0044920407,
+      "pearson_delta_top50": 0.0011715507,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0020424445,
+      "pearson_delta_top50": -7.88078e-05,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0059817153,
+      "pearson_delta_top50": -0.0001382561,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.00160068,
+      "pearson_delta_top50": -0.0023893341,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": -0.0122861636,
+      "pearson_delta_top50": -0.0102960938,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": -0.0211567003,
+      "pearson_delta_top50": -0.0122328226,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": -0.0151866433,
+      "pearson_delta_top50": -0.013761409,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": -0.0209217478,
+      "pearson_delta_top50": -0.0138675792,
       "donor_2v1_ceiling_all": 0.2424438435,
       "donor_2v1_ceiling_top50": 0.3697965478
     },
@@ -55,6 +190,159 @@
       "donor_2v1_ceiling_top50": 0.3697965478
     },
     {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0369066727,
+      "pearson_delta_top50": 0.0582116444,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0257244125,
+      "pearson_delta_top50": 0.0542722426,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813994,
+      "pearson_delta_top50": 0.0159159361,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813993,
+      "pearson_delta_top50": 0.0158050465,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813993,
+      "pearson_delta_top50": 0.0157339655,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": -0.0028421299,
+      "pearson_delta_top50": 0.0144141932,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": 0.0007717838,
+      "pearson_delta_top50": 0.0141496847,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": -0.0034077141,
+      "pearson_delta_top50": 0.0140739171,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.007176297,
+      "pearson_delta_top50": 0.0136099925,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.0067360961,
+      "pearson_delta_top50": 0.0117244323,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0008659355,
+      "pearson_delta_top50": 0.0060054872,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0031048525,
+      "pearson_delta_top50": -0.0001038544,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0031312216,
+      "pearson_delta_top50": -0.0005395195,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0007132593,
+      "pearson_delta_top50": -0.0008943985,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0004741386,
+      "pearson_delta_top50": -0.0022929572,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0466638263,
+      "pearson_delta_top50": 0.0949792972,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0451394285,
+      "pearson_delta_top50": 0.0863859746,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
       "k_anchors": 32,
       "anchor_design": "random",
       "method": "Morgan_Ridge",
@@ -82,11 +370,137 @@
       "donor_2v1_ceiling_top50": 0.3697965478
     },
     {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.0269945815,
+      "pearson_delta_top50": 0.0570426462,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.0187641597,
+      "pearson_delta_top50": 0.0545570488,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.0169915591,
+      "pearson_delta_top50": 0.0542311701,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.024354363,
+      "pearson_delta_top50": 0.0531571002,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813993,
+      "pearson_delta_top50": 0.015748014,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813995,
+      "pearson_delta_top50": 0.0157386195,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813994,
+      "pearson_delta_top50": 0.0156750912,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0065721855,
+      "pearson_delta_top50": 0.0060744189,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0017742943,
+      "pearson_delta_top50": 0.0048973319,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0021881621,
+      "pearson_delta_top50": 0.0045303565,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0015227517,
+      "pearson_delta_top50": 0.0028678809,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0052461119,
+      "pearson_delta_top50": 0.0018857478,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0061301591,
+      "pearson_delta_top50": -0.0004813367,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
       "k_anchors": 64,
       "anchor_design": "random",
       "method": "Tanimoto_kNN_LGR",
       "pearson_delta_all": 0.0842780065,
       "pearson_delta_top50": 0.1314472341,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0751723525,
+      "pearson_delta_top50": 0.1244642067,
       "donor_2v1_ceiling_all": 0.2424438435,
       "donor_2v1_ceiling_top50": 0.3697965478
     },
@@ -107,15 +521,267 @@
       "pearson_delta_top50": 0.1229478262,
       "donor_2v1_ceiling_all": 0.2424438435,
       "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.0705306599,
+      "pearson_delta_top50": 0.1224459638,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.0711443623,
+      "pearson_delta_top50": 0.1220449513,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.069509144,
+      "pearson_delta_top50": 0.1206257508,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.0656180844,
+      "pearson_delta_top50": 0.1170365173,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.0646093843,
+      "pearson_delta_top50": 0.1142394325,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813993,
+      "pearson_delta_top50": 0.0159861582,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813993,
+      "pearson_delta_top50": 0.0157519548,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0008813994,
+      "pearson_delta_top50": 0.0157308543,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0024825317,
+      "pearson_delta_top50": 0.004643765,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0028487759,
+      "pearson_delta_top50": 0.0042193171,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0023301172,
+      "pearson_delta_top50": 0.0007951821,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0099978003,
+      "pearson_delta_top50": -0.0028596529,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0036444752,
+      "pearson_delta_top50": -0.0029641755,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0122107121,
+      "pearson_delta_top50": -0.0045427891,
+      "donor_2v1_ceiling_all": 0.2424438435,
+      "donor_2v1_ceiling_top50": 0.3697965478
     }
   ],
   "high_signal_myeloid_cd4_active_q4": [
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.1126310705,
+      "pearson_delta_top50": 0.2129779926,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.1022799099,
+      "pearson_delta_top50": 0.2053995722,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.0647397175,
+      "pearson_delta_top50": 0.1227384249,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.069566331,
+      "pearson_delta_top50": 0.1221905608,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.0524228427,
+      "pearson_delta_top50": 0.1059932706,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": 0.0021974644,
+      "pearson_delta_top50": 0.0300549238,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.009738775,
+      "pearson_delta_top50": 0.0225089045,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387751,
+      "pearson_delta_top50": 0.0225088901,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387751,
+      "pearson_delta_top50": 0.022508804,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.005175455,
+      "pearson_delta_top50": 0.0128405554,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0170471003,
+      "pearson_delta_top50": 0.0057803773,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0029699908,
+      "pearson_delta_top50": -0.0100385417,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
     {
       "k_anchors": 8,
       "anchor_design": "random",
       "method": "Tanimoto_kNN_LGR",
       "pearson_delta_all": 0.0189969197,
       "pearson_delta_top50": -0.0134460004,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0029731132,
+      "pearson_delta_top50": -0.0213594867,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0294925206,
+      "pearson_delta_top50": -0.0391410159,
       "donor_2v1_ceiling_all": 0.3867830986,
       "donor_2v1_ceiling_top50": 0.5096394366
     },
@@ -131,9 +797,72 @@
     {
       "k_anchors": 8,
       "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0425169046,
+      "pearson_delta_top50": -0.0514387272,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "random",
       "method": "Morgan_Ridge",
       "pearson_delta_all": -0.0371542036,
       "pearson_delta_top50": -0.1116615591,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.1219788075,
+      "pearson_delta_top50": 0.1909120795,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.1163553592,
+      "pearson_delta_top50": 0.184907299,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.1060949842,
+      "pearson_delta_top50": 0.184870519,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.1008128575,
+      "pearson_delta_top50": 0.1773091576,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0920571859,
+      "pearson_delta_top50": 0.1365814482,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.0694336697,
+      "pearson_delta_top50": 0.1051554211,
       "donor_2v1_ceiling_all": 0.3867830986,
       "donor_2v1_ceiling_top50": 0.5096394366
     },
@@ -165,6 +894,114 @@
       "donor_2v1_ceiling_top50": 0.5096394366
     },
     {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387748,
+      "pearson_delta_top50": 0.0225089189,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387746,
+      "pearson_delta_top50": 0.0225088961,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387748,
+      "pearson_delta_top50": 0.0225087927,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0068104529,
+      "pearson_delta_top50": 0.0112286175,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": -0.0007375182,
+      "pearson_delta_top50": -0.0071041015,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.000231482,
+      "pearson_delta_top50": -0.0109598398,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.024621756,
+      "pearson_delta_top50": -0.0448543536,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0501354414,
+      "pearson_delta_top50": -0.063511864,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0560168321,
+      "pearson_delta_top50": -0.0890273313,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.1651246671,
+      "pearson_delta_top50": 0.2563331981,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.1589253876,
+      "pearson_delta_top50": 0.2509929939,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.1601990046,
+      "pearson_delta_top50": 0.2229229797,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
       "k_anchors": 32,
       "anchor_design": "random",
       "method": "Tanimoto_kNN_LGR",
@@ -192,6 +1029,114 @@
       "donor_2v1_ceiling_top50": 0.5096394366
     },
     {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.1274909237,
+      "pearson_delta_top50": 0.1663864148,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.1229788815,
+      "pearson_delta_top50": 0.1638860793,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.1054628385,
+      "pearson_delta_top50": 0.1245187878,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0061166154,
+      "pearson_delta_top50": 0.0424625705,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387752,
+      "pearson_delta_top50": 0.0225088906,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387748,
+      "pearson_delta_top50": 0.0225088733,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387748,
+      "pearson_delta_top50": 0.0225087849,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.003077486,
+      "pearson_delta_top50": 0.0109505639,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0052973972,
+      "pearson_delta_top50": 0.0013386051,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.005524412,
+      "pearson_delta_top50": -0.0051211239,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0349085588,
+      "pearson_delta_top50": -0.034765131,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0502986829,
+      "pearson_delta_top50": -0.0764747098,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
       "k_anchors": 64,
       "anchor_design": "random",
       "method": "Tanimoto_kNN_LGR",
@@ -211,15 +1156,267 @@
     },
     {
       "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.2620458945,
+      "pearson_delta_top50": 0.3443372236,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
       "anchor_design": "random",
       "method": "Chem_DeltaSAR_NoPrior",
       "pearson_delta_all": 0.2561469361,
       "pearson_delta_top50": 0.3365033115,
       "donor_2v1_ceiling_all": 0.3867830986,
       "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.2501111602,
+      "pearson_delta_top50": 0.3328283693,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "Tanimoto_kNN_LGR",
+      "pearson_delta_all": 0.2347164865,
+      "pearson_delta_top50": 0.3097317217,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "pearson_delta_all": 0.2215874419,
+      "pearson_delta_top50": 0.2964019071,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.2315079751,
+      "pearson_delta_top50": 0.2938725289,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "pearson_delta_all": 0.2082366451,
+      "pearson_delta_top50": 0.2718823144,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387747,
+      "pearson_delta_top50": 0.022508815,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387752,
+      "pearson_delta_top50": 0.0225088002,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "pearson_delta_all": 0.0097387749,
+      "pearson_delta_top50": 0.0225087977,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0079205462,
+      "pearson_delta_top50": 0.0193922354,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0075491534,
+      "pearson_delta_top50": 0.01751607,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "pearson_delta_all": 0.0070011963,
+      "pearson_delta_top50": 0.0120422543,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0113113958,
+      "pearson_delta_top50": 0.0059865365,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0128597061,
+      "pearson_delta_top50": -0.0081680785,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "pearson_delta_all": -0.0433263102,
+      "pearson_delta_top50": -0.0544727271,
+      "donor_2v1_ceiling_all": 0.3867830986,
+      "donor_2v1_ceiling_top50": 0.5096394366
     }
   ],
   "compound_level_paired_tests": [
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0144,
+      "paired_t_pvalue": 0.5006
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.011,
+      "paired_t_pvalue": 0.5062
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0294,
+      "paired_t_pvalue": 0.0974
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0034,
+      "paired_t_pvalue": 0.0479
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0601,
+      "paired_t_pvalue": 0.0002
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0107,
+      "paired_t_pvalue": 0.6928
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0116,
+      "paired_t_pvalue": 0.6189
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0278,
+      "paired_t_pvalue": 0.2525
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0018,
+      "paired_t_pvalue": 0.6015
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0626,
+      "paired_t_pvalue": 0.0022
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0317,
+      "paired_t_pvalue": 0.1265
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0357,
+      "paired_t_pvalue": 0.0649
+    },
+    {
+      "k_anchors": 8,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0236,
+      "paired_t_pvalue": 0.2419
+    },
     {
       "k_anchors": 8,
       "anchor_design": "random",
@@ -237,6 +1434,123 @@
       "n_independent_compounds": 146,
       "mean_diff_top50": -0.0219,
       "paired_t_pvalue": 0.1348
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0002,
+      "paired_t_pvalue": 0.9903
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0147,
+      "paired_t_pvalue": 0.4173
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0022,
+      "paired_t_pvalue": 0.9089
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0019,
+      "paired_t_pvalue": 0.2286
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.044,
+      "paired_t_pvalue": 0.0001
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0092,
+      "paired_t_pvalue": 0.7394
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0171,
+      "paired_t_pvalue": 0.5034
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0012,
+      "paired_t_pvalue": 0.9598
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0004,
+      "paired_t_pvalue": 0.8848
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0397,
+      "paired_t_pvalue": 0.002
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0635,
+      "paired_t_pvalue": 0.0087
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0631,
+      "paired_t_pvalue": 0.0058
+    },
+    {
+      "k_anchors": 16,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0471,
+      "paired_t_pvalue": 0.0259
     },
     {
       "k_anchors": 16,
@@ -258,6 +1572,123 @@
     },
     {
       "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0512,
+      "paired_t_pvalue": 0.033
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0544,
+      "paired_t_pvalue": 0.0137
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0415,
+      "paired_t_pvalue": 0.067
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0038,
+      "paired_t_pvalue": 0.0383
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.029,
+      "paired_t_pvalue": 0.0065
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0552,
+      "paired_t_pvalue": 0.0379
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0494,
+      "paired_t_pvalue": 0.0515
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0381,
+      "paired_t_pvalue": 0.1259
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0003,
+      "paired_t_pvalue": 0.8808
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0405,
+      "paired_t_pvalue": 0.0003
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0604,
+      "paired_t_pvalue": 0.0078
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.058,
+      "paired_t_pvalue": 0.0118
+    },
+    {
+      "k_anchors": 32,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0468,
+      "paired_t_pvalue": 0.0307
+    },
+    {
+      "k_anchors": 32,
       "anchor_design": "random",
       "method": "Chem_DeltaSAR_NoPrior",
       "vs_baseline": "Tanimoto_kNN_LGR",
@@ -273,6 +1704,123 @@
       "n_independent_compounds": 146,
       "mean_diff_top50": 0.0041,
       "paired_t_pvalue": 0.7741
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.1263,
+      "paired_t_pvalue": 0.0
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.1173,
+      "paired_t_pvalue": 0.0
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.1063,
+      "paired_t_pvalue": 0.0
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0078,
+      "paired_t_pvalue": 0.0002
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_bio",
+      "method": "Morgan_Ridge",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": 0.0027,
+      "paired_t_pvalue": 0.7777
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.1249,
+      "paired_t_pvalue": 0.0
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.1173,
+      "paired_t_pvalue": 0.0
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.1054,
+      "paired_t_pvalue": 0.0001
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "Chem_DeltaSAR_NoPrior",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0054,
+      "paired_t_pvalue": 0.0175
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "active_chem_only",
+      "method": "Morgan_Ridge",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.0017,
+      "paired_t_pvalue": 0.8816
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "random",
+      "method": "CellGemma_CrossTissueSubspace",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.1347,
+      "paired_t_pvalue": 0.0
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "random",
+      "method": "CellGemma_ScalarScaleShift",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.1309,
+      "paired_t_pvalue": 0.0
+    },
+    {
+      "k_anchors": 64,
+      "anchor_design": "random",
+      "method": "CellGemma_ZeroShot_Logit",
+      "vs_baseline": "Tanimoto_kNN_LGR",
+      "n_independent_compounds": 146,
+      "mean_diff_top50": -0.1159,
+      "paired_t_pvalue": 0.0
     },
     {
       "k_anchors": 64,
