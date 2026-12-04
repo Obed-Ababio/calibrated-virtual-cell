@@ -171,11 +171,13 @@ class CellGemmaPriorExtractor:
                 bnb_4bit_quant_type="nf4",
                 bnb_4bit_use_double_quant=True,
                 bnb_4bit_compute_dtype=torch.bfloat16,
+                llm_int8_enable_fp32_cpu_offload=True,
             )
             self.model = AutoModelForCausalLM.from_pretrained(
                 self.cfg.model_id,
                 quantization_config=bnb_cfg,
                 device_map="auto",
+                max_memory={0: self.cfg.max_gpu_mem_gib, "cpu": "28GiB"},
             ).eval()
         elif self.cfg.load_mode == "bf16_offload":
             self.model = AutoModelForCausalLM.from_pretrained(
@@ -224,10 +226,10 @@ class CellGemmaPriorExtractor:
         import torch
 
         assert self.model is not None and self.tokenizer is not None
-        device = next(self.model.parameters()).device
+        input_device = self.model.get_input_embeddings().weight.device
         enc = self.tokenizer(
             wrapped_prompt, return_tensors="pt", add_special_tokens=False
-        ).to(device)
+        ).to(input_device)
 
         with torch.no_grad():
             prefill = self.model(**enc, use_cache=True)
@@ -240,8 +242,8 @@ class CellGemmaPriorExtractor:
 
             # Evaluate '+' and '-' continuations using cached prompt KV states
             past_kv = prefill.past_key_values
-            plus_tok = torch.tensor([[self.plus_id]], device=device)
-            minus_tok = torch.tensor([[self.minus_id]], device=device)
+            plus_tok = torch.tensor([[self.plus_id]], device=input_device)
+            minus_tok = torch.tensor([[self.minus_id]], device=input_device)
 
             out_plus = self.model(input_ids=plus_tok, past_key_values=past_kv, use_cache=False)
             # Re-run prefill only if past_kv mutated in-place by DynamicCache
@@ -273,10 +275,10 @@ class CellGemmaPriorExtractor:
         import torch
 
         assert self.model is not None and self.tokenizer is not None
-        device = next(self.model.parameters()).device
+        input_device = self.model.get_input_embeddings().weight.device
         enc = self.tokenizer(
             wrapped_prompt, return_tensors="pt", add_special_tokens=False
-        ).to(device)
+        ).to(input_device)
         with torch.no_grad():
             outputs = self.model.generate(
                 **enc,
