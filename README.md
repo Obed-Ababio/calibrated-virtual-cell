@@ -1,68 +1,41 @@
-# CALM-Cell: Few-Shot Chemical-Series Calibration for Virtual-Cell Foundation Models
+# Calibrated Virtual Cell: Cross-Tissue Calibration & Biological Noise-Ceiling Audit
 
-Research codebase for **Crossing Transcriptional Cliffs: Few-Shot Chemical-Series Calibration and Conformal Risk Control for Virtual-Cell Foundation Models** (targeting **ICML 2027 Workshop** & **NeurIPS 2027 Main Track**).
+Codebase evaluating whether cancer-line virtual-cell foundation models (`google/cellgemma-e4b`) transfer to **unseen primary human donor tissues** (`OP3` / `GSE279945`: 146 compounds across 6 primary human immune cell types and 3 healthy donors) relative to the **empirical human donor noise ceiling**.
 
-See [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md) for the full research & startup PoC design.
+## Key Phase-1 Findings Already Verified on CPU
 
----
-
-## Repository Layout
-
-```text
-calibrated-virtual-cell/
-├── benchmarks/
-│   └── op3_pbmc/                       # Self-contained (<5 MB) OP3 Primary Human PBMC benchmark
-│       ├── genes.json                  # 3,000 responsive single-token HGNC protein-coding genes
-│       ├── op3_pseudobulk_lfc.npz      # Donor-matched DMSO LFCs across 6 primary human immune cell types
-│       ├── prompts_op3.jsonl.gz        # 857 exact Gemma-4 turn-wrapped prompts for CellGemma-E4B
-│       └── splits_and_cliffs.json      # Held-out chemical clusters & 124 real Transcriptional Cliffs
-├── docs/
-│   └── RESEARCH_PLAN.md                # Full NeurIPS/ICML plan, baselines, and timeline
-├── results/
-│   └── summary_op3_*.json / .csv       # CPU baseline & CellGemma evaluation tables
-├── scripts/
-│   ├── 00_fetch_public_metadata_and_gdpx2.py
-│   ├── 01_prepare_op3_benchmark.py     # Builds OP3 benchmark from raw OpenProblems pseudobulk.h5ad
-│   ├── 01_prepare_gdpx2_benchmark.py   # Optional Ginkgo GDPx2 builder (requires gated HF_TOKEN)
-│   ├── 03_extract_cellgemma_priors_gpu.py  # RTX 3080 Ti (12 GB VRAM) CellGemma prior extractor
-│   └── 04_evaluate_calm_cell.py        # Unified evaluator (CPU baselines + Full CALM-Cell + CellGemma)
-├── src/
-│   ├── active_selection/anchor_selector.py
-│   ├── conformal/trust_region.py
-│   ├── models/cellgemma_extractor.py
-│   ├── models/pairwise_delta_adapter.py
-│   └── splits/scaffold_cliffs.py
-└── tests/
-    └── test_core_pipeline.py
-```
+1. **Clean Negative-Control Fix:** `OP3` flags both inert `Dimethyl Sulfoxide` and potent cancer drugs (`Belinostat`, `Dabrafenib`) with `control=True`. Using `Dimethyl Sulfoxide`-only eliminates the artificial shared residual (`~0.35`) that otherwise inflates naive baselines.
+2. **Human Donor Noise Ceiling ([results/summary_op3_noise_and_cliff_audit.json](results/summary_op3_noise_and_cliff_audit.json)):**
+   * Overall 2-donor $\rightarrow$ 3rd-donor agreement: `0.242` (all genes) / `0.370` (top-50 DEGs).
+   * High-signal primary lineages (`Myeloid` + `CD4+ T`, active `Q4` compounds): **`0.387` (all) / `0.510` (top-50)**.
+   * Cross-donor reproducible chemical cliffs at Morgan Tanimoto $\ge 0.50$: **`0` pairs** (confirming apparent single-slice cliffs in diverse screens are measurement noise).
+3. **Clean-DMSO Chemical Baselines ([results/summary_op3_clean_cpu_baselines.json](results/summary_op3_clean_cpu_baselines.json)):**
+   * On active `Q4` Myeloid + `CD4+ T` cells, chemical `k-NN` scores **`-0.013` ($k=8$)** and **`0.076` ($k=16$)** vs. the **`0.510`** human donor ceiling, requiring **$k=64$** tested drugs (`0.350`) to approach ceiling.
+   * Exact Barber et al. (2021) **Jackknife+** intervals at $k=16, \alpha=0.10$ achieve **`90.8%` empirical coverage**.
 
 ---
 
-## Running on Your RTX 3080 Ti (12 GB VRAM) Workstation
+## Run the Decisive `CellGemma-E4B` Test on Your RTX 3080 Ti (12 GB VRAM)
 
-Because `benchmarks/op3_pbmc/` (`4.9 MB`) is already committed directly into this Git repo, **you do NOT need to re-download any large raw `.h5ad` datasets on the GPU machine.**
+All benchmark inputs (`benchmarks/op3_pbmc/`, `4.9 MB` total) are tracked in Git—**no large raw `.h5ad` downloads are needed on the GPU workstation.**
 
-### 1. Clone & Set Up Environment on the GPU Machine
 ```bash
-git clone <your-remote-url> calibrated-virtual-cell
+git clone <YOUR_GITHUB_REPO_URL> calibrated-virtual-cell
 cd calibrated-virtual-cell
 
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -U pip
 pip install -r requirements.txt
-```
 
-### 2. Extract Continuous `CellGemma-E4B` Priors (Fits in ~6.2 GB VRAM via 4-bit NF4)
-`google/cellgemma-e4b` is ~14.7 GB in raw `bfloat16` (due to Per-Layer Embeddings), which exceeds 12 GB VRAM if loaded unquantized on GPU. Our extractor defaults to `--load_mode 4bit` (`bitsandbytes` NF4 with `bfloat16` compute, ~6.2 GB VRAM) and uses a **deterministic 2-step KV-cached forward pass** (`+` / `-` sign logits $\times$ 20k single-token gene log-probabilities) with automatic resume checkpointing every 25 prompts:
+# 1. Verify unit tests pass
+pytest -q
 
-```bash
+# 2. Extract deterministic 2-step CellGemma-E4B priors (~6.2 GB VRAM in 4-bit NF4, auto-checkpoints)
 python scripts/03_extract_cellgemma_priors_gpu.py --load_mode 4bit
-```
-*(Alternative exact-precision mode using CPU RAM spillover for embeddings: `--load_mode bf16_offload`.)*
 
-### 3. Run the Full Head-to-Head Evaluation (`CellGemma` Zero-Shot vs. `k-NN` vs. `Ridge` vs. `CALM-Cell`)
-```bash
+# 3. Evaluate Zero-Shot CellGemma & Cross-Tissue Subspace Calibration vs. Chemical Baselines & Donor Ceiling
 python scripts/04_evaluate_calm_cell.py --priors results/op3_cellgemma_priors.npz
 ```
-This writes `results/summary_op3_with_cellgemma.json` and `.csv`, which you can commit and push right back to the repo (`git add results/summary_op3_with_cellgemma.* && git commit -m "Add RTX 3080 Ti CellGemma results" && git push`).
+
+*(Optional exact `bfloat16` mode using CPU RAM spillover for Per-Layer Embeddings: `--load_mode bf16_offload`.)*

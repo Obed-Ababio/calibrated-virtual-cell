@@ -1,0 +1,93 @@
+{
+  "dataset": "OP3_GSE279945_Primary_Human_PBMC_CleanDMSO",
+  "negative_control_wells_used": "Dimethyl Sulfoxide ONLY (Belinostat & Dabrafenib excluded from baseline)",
+  "l1000_compound_overlap": {
+    "total_annotated_compounds": 147,
+    "with_lincs_id": 147,
+    "pct_lincs_id": 100.0,
+    "with_broad_brd_id": 142,
+    "pct_broad_brd_id": 96.6
+  },
+  "donor_noise_ceiling_by_cell_type": {
+    "B cells": {
+      "n_3donor_compounds": 141,
+      "donor_1v1_pearson_delta_all": 0.2382,
+      "donor_2v1_pearson_delta_all": 0.2811,
+      "oracle_vs_3donor_ceiling_all": 0.6957,
+      "donor_2v1_pearson_delta_top50": 0.3612,
+      "oracle_vs_3donor_ceiling_top50": 0.7768
+    },
+    "Myeloid cells": {
+      "n_3donor_compounds": 138,
+      "donor_1v1_pearson_delta_all": 0.386,
+      "donor_2v1_pearson_delta_all": 0.442,
+      "oracle_vs_3donor_ceiling_all": 0.8084,
+      "donor_2v1_pearson_delta_top50": 0.5284,
+      "oracle_vs_3donor_ceiling_top50": 0.8571
+    },
+    "NK cells": {
+      "n_3donor_compounds": 142,
+      "donor_1v1_pearson_delta_all": 0.1858,
+      "donor_2v1_pearson_delta_all": 0.227,
+      "oracle_vs_3donor_ceiling_all": 0.6374,
+      "donor_2v1_pearson_delta_top50": 0.3895,
+      "oracle_vs_3donor_ceiling_top50": 0.789
+    },
+    "T cells CD4+": {
+      "n_3donor_compounds": 143,
+      "donor_1v1_pearson_delta_all": 0.2892,
+      "donor_2v1_pearson_delta_all": 0.3331,
+      "oracle_vs_3donor_ceiling_all": 0.7414,
+      "donor_2v1_pearson_delta_top50": 0.4914,
+      "oracle_vs_3donor_ceiling_top50": 0.8543
+    },
+    "T cells CD8+": {
+      "n_3donor_compounds": 127,
+      "donor_1v1_pearson_delta_all": 0.0446,
+      "donor_2v1_pearson_delta_all": 0.0577,
+      "oracle_vs_3donor_ceiling_all": 0.3505,
+      "donor_2v1_pearson_delta_top50": 0.1693,
+      "oracle_vs_3donor_ceiling_top50": 0.554
+    },
+    "T regulatory cells": {
+      "n_3donor_compounds": 136,
+      "donor_1v1_pearson_delta_all": 0.0874,
+      "donor_2v1_pearson_delta_all": 0.1117,
+      "oracle_vs_3donor_ceiling_all": 0.4723,
+      "donor_2v1_pearson_delta_top50": 0.2756,
+      "oracle_vs_3donor_ceiling_top50": 0.6883
+    }
+  },
+  "strict_cliff_reproducibility_audit": {
+    "tanimoto_ge_0.70": {
+      "unique_compound_pairs": 1,
+      "both_reproducibly_active_pair_celltypes": 0,
+      "reproducible_concordant_pairs": 0,
+      "reproducible_cliff_pairs": 0
+    },
+    "tanimoto_ge_0.65": {
+      "unique_compound_pairs": 1,
+      "both_reproducibly_active_pair_celltypes": 0,
+      "reproducible_concordant_pairs": 0,
+      "reproducible_cliff_pairs": 0
+    },
+    "tanimoto_ge_0.60": {
+      "unique_compound_pairs": 3,
+      "both_reproducibly_active_pair_celltypes": 1,
+      "reproducible_concordant_pairs": 0,
+      "reproducible_cliff_pairs": 0
+    },
+    "tanimoto_ge_0.50": {
+      "unique_compound_pairs": 5,
+      "both_reproducibly_active_pair_celltypes": 2,
+      "reproducible_concordant_pairs": 0,
+      "reproducible_cliff_pairs": 0
+    },
+    "tanimoto_ge_0.40": {
+      "unique_compound_pairs": 10,
+      "both_reproducibly_active_pair_celltypes": 13,
+      "reproducible_concordant_pairs": 0,
+      "reproducible_cliff_pairs": 1
+    }
+  }
+}
