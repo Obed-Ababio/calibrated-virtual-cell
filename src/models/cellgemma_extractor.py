@@ -158,6 +158,10 @@ class CellGemmaPriorExtractor:
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.tokenizer = AutoTokenizer.from_pretrained(self.cfg.model_id)
+        # Left-padding is required for accurate batched causal LM generation
+        self.tokenizer.padding_side = "left"
+        if self.tokenizer.pad_token_id is None:
+            self.tokenizer.pad_token_id = 0
         vocab = self.tokenizer.get_vocab()
         self.plus_id = vocab["+"]
         self.minus_id = vocab["-"]
@@ -269,28 +273,62 @@ class CellGemmaPriorExtractor:
         signed_prob_diff = (p_plus * prob_plus[gene_token_ids] - p_minus * prob_minus[gene_token_ids]) * valid_gene_mask
         return signed_log_diff.astype(np.float32), signed_prob_diff.astype(np.float32)
 
-    def generate_official_rollout(
+    def generate_official_rollouts_batched(
         self,
-        wrapped_prompt: str,
+        wrapped_prompts: Sequence[str],
+        num_rollouts: int = 3,
         temperature: float = 0.7,
         max_new_tokens: int = 2048,
-    ) -> str:
+    ) -> List[List[str]]:
+        """Batched left-padded autoregressive generation matching CellGemma's T=0.7 eval setup.
+
+        Returns a list of length `len(wrapped_prompts)`, where each element is a list of
+        `num_rollouts` generated `+GENE -GENE ...` strings.
+        """
         import torch
 
         assert self.model is not None and self.tokenizer is not None
         input_device = self.model.get_input_embeddings().weight.device
+        self.tokenizer.padding_side = "left"
         enc = self.tokenizer(
-            wrapped_prompt, return_tensors="pt", add_special_tokens=False
+            list(wrapped_prompts),
+            return_tensors="pt",
+            padding=True,
+            add_special_tokens=False,
         ).to(input_device)
+
+        prompt_padded_len = enc["input_ids"].shape[1]
         with torch.no_grad():
             outputs = self.model.generate(
                 **enc,
                 max_new_tokens=max_new_tokens,
                 do_sample=True,
                 temperature=temperature,
+                num_return_sequences=num_rollouts,
                 pad_token_id=self.tokenizer.pad_token_id,
                 eos_token_id=[self.tokenizer.eos_token_id, self.eot_id],
             )
-        return self.tokenizer.decode(
-            outputs[0, enc["input_ids"].shape[1] :], skip_special_tokens=True
-        ).strip()
+
+        grouped: List[List[str]] = []
+        for i in range(len(wrapped_prompts)):
+            rollouts_i: List[str] = []
+            for r in range(num_rollouts):
+                row_idx = i * num_rollouts + r
+                gen_tokens = outputs[row_idx, prompt_padded_len:]
+                txt = self.tokenizer.decode(gen_tokens, skip_special_tokens=True).strip()
+                rollouts_i.append(txt)
+            grouped.append(rollouts_i)
+        return grouped
+
+    def generate_official_rollout(
+        self,
+        wrapped_prompt: str,
+        temperature: float = 0.7,
+        max_new_tokens: int = 2048,
+    ) -> str:
+        return self.generate_official_rollouts_batched(
+            [wrapped_prompt],
+            num_rollouts=1,
+            temperature=temperature,
+            max_new_tokens=max_new_tokens,
+        )[0][0]

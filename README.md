@@ -15,7 +15,29 @@ Codebase evaluating whether cancer-line virtual-cell foundation models (`google/
 
 ---
 
-## Run the Decisive `CellGemma-E4B` Test on Your RTX 3080 Ti (12 GB VRAM)
+## Option A: Full Unquantized `bfloat16` Run on a Cloud GPU (Recommended for NeurIPS Paper)
+
+Rent **1× L40S (48 GB)**, **RTX 6000 Ada / A6000 (48 GB)**, **A100 (40/80 GB)**, or **H100 (80 GB)** with a standard PyTorch CUDA template (e.g., on RunPod, Lambda Labs, or Vast.ai — total cost **~\$1.50–\$3.00** for ~45–60 min):
+
+```bash
+git clone https://github.com/Obed-Ababio/calibrated-virtual-cell.git
+cd calibrated-virtual-cell
+
+# Runs pytest -> official Panobinostat sanity check -> batched bf16 3-rollout extraction -> full evaluation
+bash scripts/run_cloud_gpu.sh 8 3
+```
+*(If using an 80 GB A100/H100, you can pass batch size `16`: `bash scripts/run_cloud_gpu.sh 16 3`.)*
+
+When it finishes, push the saved outputs back and **stop the cloud pod**:
+```bash
+git add results/op3_cellgemma_bf16* results/summary_op3_bf16*
+git commit -m "Add full bfloat16 CellGemma multi-rollout results"
+git push
+```
+
+---
+
+## Option B: Quick Local 4-Bit Check on RTX 3080 Ti (12 GB VRAM)
 
 All benchmark inputs (`benchmarks/op3_pbmc/`, `4.9 MB` total) are tracked in Git—**no large raw `.h5ad` downloads are needed on the GPU workstation.**
 

@@ -42,6 +42,71 @@ from src.splits.scaffold_cliffs import (
 )
 
 
+def fit_predict_custom_rank_decoder(
+    genes: List[str],
+    ctrl_vec: np.ndarray,
+    anc_rollout_lists: List[List[str]],
+    anc_residual_targets: np.ndarray,
+    te_rollout_lists: List[List[str]],
+) -> np.ndarray:
+    """Retrain a custom rank-to-residual decoder on k anchors (DeepMind's custom-assay recipe)."""
+    gene_to_idx = {g.upper(): i for i, g in enumerate(genes)}
+
+    def _extract_rank_features(txt: str) -> Tuple[List[int], np.ndarray]:
+        toks = txt.split()
+        up = [t[1:].upper() for t in toks if t.startswith("+") and t[1:].upper() in gene_to_idx]
+        dn = [t[1:].upper() for t in toks if t.startswith("-") and t[1:].upper() in gene_to_idx]
+        idxs, feats = [], []
+        nu, nd = float(len(up)) / 500.0, float(len(dn)) / 500.0
+        for is_up, gl in ((1.0, up), (0.0, dn)):
+            sgn = 1.0 if is_up > 0.5 else -1.0
+            for r, g in enumerate(gl):
+                gi = gene_to_idx[g]
+                lr = float(np.log1p(r))
+                feats.append([
+                    is_up,
+                    1.0 - is_up,
+                    sgn * lr,
+                    sgn / (1.0 + 0.05 * r),
+                    sgn * nu,
+                    sgn * nd,
+                    float(ctrl_vec[gi]),
+                ])
+                idxs.append(gi)
+        return idxs, np.asarray(feats, dtype=np.float32) if feats else np.zeros((0, 7), dtype=np.float32)
+
+    x_rows, y_rows = [], []
+    for i, r_list in enumerate(anc_rollout_lists):
+        for txt in r_list:
+            idxs, fmat = _extract_rank_features(txt)
+            if len(idxs) > 0:
+                x_rows.append(fmat)
+                y_rows.append(anc_residual_targets[i, idxs])
+
+    n_te = len(te_rollout_lists)
+    n_genes = len(genes)
+    if not x_rows:
+        return np.zeros((n_te, n_genes), dtype=np.float32)
+
+    x_tr = np.vstack(x_rows)
+    y_tr = np.concatenate(y_rows)
+    reg = Ridge(alpha=10.0).fit(x_tr, y_tr)
+
+    preds = np.zeros((n_te, n_genes), dtype=np.float32)
+    for j, r_list in enumerate(te_rollout_lists):
+        if not r_list:
+            continue
+        r_vecs = []
+        for txt in r_list:
+            idxs, fmat = _extract_rank_features(txt)
+            vec = np.zeros(n_genes, dtype=np.float32)
+            if len(idxs) > 0:
+                vec[idxs] = reg.predict(fmat).astype(np.float32)
+            r_vecs.append(vec)
+        preds[j] = np.mean(r_vecs, axis=0)
+    return preds
+
+
 def per_row_pearson_delta(pred_res: np.ndarray, true_res: np.ndarray, top_de_k: int = 0) -> np.ndarray:
     """Return vector of per-compound Pearson Delta correlations (M,)."""
     if top_de_k <= 0:
@@ -64,6 +129,11 @@ def evaluate_op3_folds(
 ) -> Tuple[pd.DataFrame, Dict]:
     data = np.load(benchmark_dir / "op3_pseudobulk_lfc.npz", allow_pickle=True)
     splits = json.loads((benchmark_dir / "splits_and_ceiling.json").read_text())
+    eval_genes = json.loads((benchmark_dir / "genes.json").read_text())
+    ct_to_ctrl = {
+        str(ct): data["ctrl_expr"][i].astype(np.float32)
+        for i, ct in enumerate(data["cell_types"])
+    }
 
     sample_keys = [str(s) for s in data["sample_keys"]]
     cell_types = [str(s) for s in data["sample_cell_types"]]
@@ -79,6 +149,8 @@ def evaluate_op3_folds(
 
     prior_mat = None
     rollout_mat = None
+    parse_rollout_mat = None
+    rollouts_by_sample: Dict[str, List[str]] = {}
     completed_sample_keys = None
     if priors_path is not None:
         if not priors_path.exists():
@@ -96,7 +168,6 @@ def evaluate_op3_folds(
         if "sample_keys" in p_npz:
             p_keys = [str(k) for k in p_npz["sample_keys"]]
         else:
-            # Support evaluating mid-run `.partial.npz` checkpoints in prompts_op3.jsonl.gz order
             import gzip
 
             p_keys = []
@@ -115,16 +186,27 @@ def evaluate_op3_folds(
 
         key_map = {k: i for i, k in enumerate(p_keys)}
         order = [key_map[k] for k in sample_keys]
-        # Use `signed_prob_diff` = p_+ * P(g|+) - p_- * P(g|-) (non-negative probabilities, free of
-        # the negative-log unigram frequency confound in legacy `p_+ * log P_+ - p_- * log P_-`).
         raw_prob = p_npz["signed_prob_diff"][order].astype(np.float32)
-        # Signed power/asinh compression preserves sparse heavy-tailed first-rank probabilities cleanly
         scale_p = np.maximum(np.percentile(np.abs(raw_prob), 99, axis=1, keepdims=True), 1e-6)
         compressed_p = np.arcsinh(raw_prob / scale_p)
         std = np.maximum(compressed_p.std(axis=1, keepdims=True), 1e-6)
         prior_mat = (compressed_p - compressed_p.mean(axis=1, keepdims=True)) / std
         if "has_rollouts" in p_npz and bool(p_npz["has_rollouts"][0]):
             rollout_mat = p_npz["rollout_lfc"][order].astype(np.float32)
+            if "parse_rollout_lfc" in p_npz:
+                parse_rollout_mat = p_npz["parse_rollout_lfc"][order].astype(np.float32)
+            rollouts_file = priors_path.with_name(
+                priors_path.name.replace(".partial.npz", ".rollouts.jsonl.gz").replace(".npz", ".rollouts.jsonl.gz")
+            )
+            if rollouts_file.exists():
+                import gzip
+
+                with gzip.open(rollouts_file, "rt", encoding="utf-8") as gz:
+                    for line in gz:
+                        if line.strip():
+                            obj = json.loads(line)
+                            rollouts_by_sample[str(obj["sample_key"])] = list(obj["rollouts"])
+                print(f"Loaded {len(rollouts_by_sample)} rollout transcripts for custom ExpressionDecoder retraining.")
 
     ceilings = splits["donor_noise_ceiling_by_cell_type"]
     cv_folds = splits["cv_folds"]
@@ -290,6 +372,19 @@ def evaluate_op3_folds(
 
                         if rollout_mat is not None:
                             _record("CellGemma_ZeroShot_TahoeDecoder", rollout_mat[te_s_idx])
+                        if parse_rollout_mat is not None:
+                            _record("CellGemma_ZeroShot_ParseDecoder", parse_rollout_mat[te_s_idx])
+                        if rollouts_by_sample:
+                            anc_rlists = [rollouts_by_sample.get(sample_keys[idx], []) for idx in anc_s]
+                            te_rlists = [rollouts_by_sample.get(sample_keys[idx], []) for idx in te_s_idx]
+                            custom_dec_res = fit_predict_custom_rank_decoder(
+                                genes=eval_genes,
+                                ctrl_vec=ct_to_ctrl[ct],
+                                anc_rollout_lists=anc_rlists,
+                                anc_residual_targets=y_anc - anc_mean_shift,
+                                te_rollout_lists=te_rlists,
+                            )
+                            _record("CellGemma_Retrained_RankDecoder", anc_mean_shift + custom_dec_res)
 
                         sc_cal = ScalarScaleShiftCalibrator(ridge=5.0).fit(p_anc, y_anc)
                         _record("CellGemma_ScalarScaleShift", sc_cal.predict(p_te))

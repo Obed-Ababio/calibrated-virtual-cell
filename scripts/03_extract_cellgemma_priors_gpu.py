@@ -1,12 +1,12 @@
-"""GPU Extraction Script for google/cellgemma-e4b (Tuned for 12 GB RTX 3080 Ti).
+"""GPU Extraction Script for google/cellgemma-e4b (Supports 12 GB 3080 Ti & 48/80 GB Cloud GPUs).
 
-Reads pre-built CellGemma prompts from `benchmarks/op3_pbmc/prompts_op3.jsonl.gz`,
-loads `google/cellgemma-e4b` in 4-bit NF4 (~6 GB VRAM, fits comfortably in 12 GB 3080 Ti)
-or bfloat16 CPU/GPU offload, and extracts:
+Extracts:
   1. Deterministic 2-step KV-cached continuous directional priors across all genes
-  2. Optional official stochastic generation (`temperature=0.7`) for DeepMind decoder baseline
-
-Saves compact `results/op3_cellgemma_priors.npz` with checkpoint resume support.
+  2. Optional batched official T=0.7 multi-rollouts (`--also_run_official_rollouts --batch_size 8
+     --num_rollouts 3`), saving:
+       - Reconstructed LFCs from both `decoders/tahoe` and `decoders/parse`
+       - Full generated `+GENE -GENE` text transcripts (`*.rollouts.jsonl.gz`) for downstream
+         custom ExpressionDecoder retraining on CPU without re-running the GPU.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import json
 from pathlib import Path
 import sys
 import time
+from typing import Dict, List
 
 import numpy as np
 
@@ -30,35 +31,20 @@ from src.models.cellgemma_extractor import (
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Extract CellGemma priors on RTX 3080 Ti.")
-    parser.add_argument(
-        "--benchmark_dir",
-        default="benchmarks/op3_pbmc",
-        help="Directory containing prompts_op3.jsonl.gz and genes.json",
-    )
-    parser.add_argument(
-        "--output_npz",
-        default="results/op3_cellgemma_priors.npz",
-        help="Output .npz path for continuous gene-token priors",
-    )
+    parser = argparse.ArgumentParser(description="Extract CellGemma priors & official rollouts.")
+    parser.add_argument("--benchmark_dir", default="benchmarks/op3_pbmc")
+    parser.add_argument("--output_npz", default="results/op3_cellgemma_priors.npz")
     parser.add_argument(
         "--load_mode",
         choices=["4bit", "bf16_offload", "bf16"],
-        default="4bit",
-        help="4bit recommended for 12 GB RTX 3080 Ti (~6 GB VRAM); bf16_offload uses CPU spillover",
+        default="bf16",
+        help="Use 'bf16' on 24-80 GB cloud GPUs (L40S/A100/H100); '4bit' on 12 GB 3080 Ti",
     )
-    parser.add_argument(
-        "--also_run_official_rollouts",
-        action="store_true",
-        help="Also run slow autoregressive T=0.7 generation + pretrained Tahoe ExpressionDecoder",
-    )
-    parser.add_argument(
-        "--max_new_tokens",
-        type=int,
-        default=1024,
-        help="Max tokens when --also_run_official_rollouts is set",
-    )
-    parser.add_argument("--checkpoint_every", type=int, default=25)
+    parser.add_argument("--also_run_official_rollouts", action="store_true")
+    parser.add_argument("--batch_size", type=int, default=8, help="Prompt batch size for rollouts")
+    parser.add_argument("--num_rollouts", type=int, default=3, help="T=0.7 rollouts averaged per prompt")
+    parser.add_argument("--max_new_tokens", type=int, default=2048)
+    parser.add_argument("--checkpoint_every", type=int, default=32)
     args = parser.parse_args()
 
     import torch
@@ -68,7 +54,11 @@ def main() -> None:
     else:
         dev_name = torch.cuda.get_device_name(0)
         vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
-        print(f"Detected GPU: {dev_name} ({vram_gb:.1f} GiB VRAM) | load_mode={args.load_mode}")
+        print(
+            f"Detected GPU: {dev_name} ({vram_gb:.1f} GiB VRAM) | "
+            f"load_mode={args.load_mode} | rollouts={args.also_run_official_rollouts} "
+            f"(batch={args.batch_size} x {args.num_rollouts})"
+        )
 
     bench_dir = Path(args.benchmark_dir)
     genes = json.loads((bench_dir / "genes.json").read_text())
@@ -80,25 +70,38 @@ def main() -> None:
 
     n_items = len(prompts_records)
     n_genes = len(genes)
+    sample_keys = np.array([rec["sample_key"] for rec in prompts_records], dtype=object)
     print(f"Loaded {n_items} perturbation prompts across {n_genes} human protein-coding genes.")
 
     out_path = Path(args.output_npz)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     ckpt_path = out_path.with_suffix(".partial.npz")
+    rollouts_jsonl_path = out_path.with_suffix(".rollouts.jsonl.gz")
 
     log_diff_mat = np.zeros((n_items, n_genes), dtype=np.float16)
     prob_diff_mat = np.zeros((n_items, n_genes), dtype=np.float16)
-    rollout_lfc_mat = np.zeros((n_items, n_genes), dtype=np.float16)
+    tahoe_rollout_mat = np.zeros((n_items, n_genes), dtype=np.float16)
+    parse_rollout_mat = np.zeros((n_items, n_genes), dtype=np.float16)
     done_mask = np.zeros(n_items, dtype=bool)
+    saved_rollouts: Dict[str, List[str]] = {}
 
     if ckpt_path.exists():
-        ckpt = np.load(ckpt_path)
+        ckpt = np.load(ckpt_path, allow_pickle=True)
         log_diff_mat[:] = ckpt["signed_log_diff"]
         prob_diff_mat[:] = ckpt["signed_prob_diff"]
         if "rollout_lfc" in ckpt:
-            rollout_lfc_mat[:] = ckpt["rollout_lfc"]
+            tahoe_rollout_mat[:] = ckpt["rollout_lfc"]
+        if "parse_rollout_lfc" in ckpt:
+            parse_rollout_mat[:] = ckpt["parse_rollout_lfc"]
         done_mask[:] = ckpt["done_mask"]
         print(f"Resuming from checkpoint: {int(done_mask.sum())}/{n_items} already completed.")
+
+    if rollouts_jsonl_path.exists():
+        with gzip.open(rollouts_jsonl_path, "rt", encoding="utf-8") as gz:
+            for line in gz:
+                if line.strip():
+                    obj = json.loads(line)
+                    saved_rollouts[obj["sample_key"]] = obj["rollouts"]
 
     extractor = CellGemmaPriorExtractor(CellGemmaConfig(load_mode=args.load_mode)).load()
     gene_token_ids, valid_mask = extractor.map_gene_token_ids(genes)
@@ -108,61 +111,100 @@ def main() -> None:
     )
 
     tahoe_decoder = None
+    parse_decoder = None
+    celltype_to_ctrl = {}
+    celltype_to_base = {}
     if args.also_run_official_rollouts:
         from huggingface_hub import hf_hub_download
 
-        dec_weights = hf_hub_download("google/cellgemma-e4b", "decoders/tahoe/model.safetensors")
-        tahoe_decoder = OfficialExpressionDecoder(12, (32, 32, 32)).load_pretrained(dec_weights)
+        tahoe_w = hf_hub_download("google/cellgemma-e4b", "decoders/tahoe/model.safetensors")
+        parse_w = hf_hub_download("google/cellgemma-e4b", "decoders/parse/model.safetensors")
+        tahoe_decoder = OfficialExpressionDecoder(12, (32, 32, 32)).load_pretrained(tahoe_w)
+        parse_decoder = OfficialExpressionDecoder(12, (32, 32, 32)).load_pretrained(parse_w)
+
         ctrl_npz = np.load(bench_dir / "op3_pseudobulk_lfc.npz", allow_pickle=True)
         celltype_to_ctrl = {
-            str(ct): ctrl_npz["ctrl_expr"][i] for i, ct in enumerate(ctrl_npz["cell_types"])
+            str(ct): ctrl_npz["ctrl_expr"][i].astype(np.float32)
+            for i, ct in enumerate(ctrl_npz["cell_types"])
         }
         celltype_to_base = {
-            str(ct): ctrl_npz["mean_baseline_expr"][i] for i, ct in enumerate(ctrl_npz["cell_types"])
+            str(ct): ctrl_npz["mean_baseline_expr"][i].astype(np.float32)
+            for i, ct in enumerate(ctrl_npz["cell_types"])
         }
 
+    pending_indices = [i for i in range(n_items) if not done_mask[i]]
     t0 = time.time()
-    for idx, rec in enumerate(prompts_records):
-        if done_mask[idx]:
-            continue
+    processed_since_start = 0
 
-        ld, pd = extractor.extract_single_prompt_prior(
-            wrapped_prompt=rec["wrapped_prompt"],
-            gene_token_ids=gene_token_ids,
-            valid_gene_mask=valid_mask,
-        )
-        log_diff_mat[idx] = ld.astype(np.float16)
-        prob_diff_mat[idx] = pd.astype(np.float16)
+    step = max(1, args.batch_size if args.also_run_official_rollouts else 1)
+    for b_start in range(0, len(pending_indices), step):
+        batch_idxs = pending_indices[b_start : b_start + step]
 
-        if args.also_run_official_rollouts and tahoe_decoder is not None:
-            txt = extractor.generate_official_rollout(
-                rec["wrapped_prompt"], max_new_tokens=args.max_new_tokens
+        # 1. Exact 2-step KV-cached directional probabilities
+        for idx in batch_idxs:
+            ld, pd = extractor.extract_single_prompt_prior(
+                wrapped_prompt=prompts_records[idx]["wrapped_prompt"],
+                gene_token_ids=gene_token_ids,
+                valid_gene_mask=valid_mask,
             )
-            ct = rec["cell_type"]
-            _, pred_lfc = tahoe_decoder.reconstruct_from_text(
-                txt, genes, celltype_to_ctrl[ct], celltype_to_base[ct]
-            )
-            rollout_lfc_mat[idx] = pred_lfc.astype(np.float16)
+            log_diff_mat[idx] = ld.astype(np.float16)
+            prob_diff_mat[idx] = pd.astype(np.float16)
 
-        done_mask[idx] = True
+        # 2. Optional batched multi-rollout generation + dual pretrained decoder reconstruction
+        if args.also_run_official_rollouts and tahoe_decoder is not None and parse_decoder is not None:
+            b_prompts = [prompts_records[idx]["wrapped_prompt"] for idx in batch_idxs]
+            b_rollouts = extractor.generate_official_rollouts_batched(
+                b_prompts,
+                num_rollouts=args.num_rollouts,
+                temperature=0.7,
+                max_new_tokens=args.max_new_tokens,
+            )
+            for idx, r_texts in zip(batch_idxs, b_rollouts):
+                ct = prompts_records[idx]["cell_type"]
+                key = prompts_records[idx]["sample_key"]
+                saved_rollouts[key] = r_texts
+
+                t_lfcs = [
+                    tahoe_decoder.reconstruct_from_text(
+                        txt, genes, celltype_to_ctrl[ct], celltype_to_base[ct]
+                    )[1]
+                    for txt in r_texts
+                ]
+                p_lfcs = [
+                    parse_decoder.reconstruct_from_text(
+                        txt, genes, celltype_to_ctrl[ct], celltype_to_base[ct]
+                    )[1]
+                    for txt in r_texts
+                ]
+                tahoe_rollout_mat[idx] = np.mean(t_lfcs, axis=0).astype(np.float16)
+                parse_rollout_mat[idx] = np.mean(p_lfcs, axis=0).astype(np.float16)
+
+        for idx in batch_idxs:
+            done_mask[idx] = True
+        processed_since_start += len(batch_idxs)
         done_count = int(done_mask.sum())
 
-        if done_count % 10 == 0 or done_count == n_items:
-            elapsed = time.time() - t0
-            rate = done_count / max(elapsed, 1e-3)
-            eta_min = (n_items - done_count) / max(rate, 1e-6) / 60.0
-            print(f"  [{done_count}/{n_items}] {rate:.2f} prompts/s | ETA: {eta_min:.1f} min")
+        elapsed = time.time() - t0
+        rate = processed_since_start / max(elapsed, 1e-3)
+        eta_min = (n_items - done_count) / max(rate, 1e-6) / 60.0
+        print(f"  [{done_count}/{n_items}] {rate:.2f} prompts/s | ETA: {eta_min:.1f} min")
 
-        if done_count % args.checkpoint_every == 0:
+        if processed_since_start % args.checkpoint_every < step or done_count == n_items:
             np.savez_compressed(
                 ckpt_path,
+                sample_keys=sample_keys,
                 signed_log_diff=log_diff_mat,
                 signed_prob_diff=prob_diff_mat,
-                rollout_lfc=rollout_lfc_mat,
+                rollout_lfc=tahoe_rollout_mat,
+                parse_rollout_lfc=parse_rollout_mat,
                 done_mask=done_mask,
+                has_rollouts=np.array([bool(args.also_run_official_rollouts)]),
             )
+            if args.also_run_official_rollouts:
+                with gzip.open(rollouts_jsonl_path, "wt", encoding="utf-8") as gz:
+                    for k_str, r_list in saved_rollouts.items():
+                        gz.write(json.dumps({"sample_key": k_str, "rollouts": r_list}) + "\n")
 
-    sample_keys = np.array([rec["sample_key"] for rec in prompts_records], dtype=object)
     np.savez_compressed(
         out_path,
         sample_keys=sample_keys,
@@ -170,13 +212,20 @@ def main() -> None:
         valid_gene_mask=valid_mask,
         signed_log_diff=log_diff_mat,
         signed_prob_diff=prob_diff_mat,
-        rollout_lfc=rollout_lfc_mat,
+        rollout_lfc=tahoe_rollout_mat,
+        parse_rollout_lfc=parse_rollout_mat,
         has_rollouts=np.array([bool(args.also_run_official_rollouts)]),
+        load_mode=np.array([args.load_mode], dtype=object),
+        num_rollouts=np.array([args.num_rollouts if args.also_run_official_rollouts else 0]),
     )
     if ckpt_path.exists():
         ckpt_path.unlink()
-    print(f"\nSaved CellGemma priors to {out_path} ({out_path.stat().st_size / (1024*1024):.2f} MB).")
-    print("Next step: python scripts/04_evaluate_calm_cell.py --priors results/op3_cellgemma_priors.npz")
+    print(f"\nSaved CellGemma outputs to {out_path} ({out_path.stat().st_size / (1024*1024):.2f} MB).")
+    if args.also_run_official_rollouts and rollouts_jsonl_path.exists():
+        print(
+            f"Saved raw rollout transcripts to {rollouts_jsonl_path} "
+            f"({rollouts_jsonl_path.stat().st_size / (1024*1024):.2f} MB)."
+        )
 
 
 if __name__ == "__main__":

@@ -21,10 +21,11 @@ data/
 *.bin
 *.npz
 
-# Track compact self-contained benchmark bundle (<5 MB), CellGemma priors (5.6 MB), and summary tables
+# Track compact self-contained benchmark bundle (<5 MB), CellGemma priors, rollout transcripts, and summary tables
 !benchmarks/**/*.npz
 !benchmarks/**/*.json
 !benchmarks/**/*.gz
-!results/op3_cellgemma_priors.npz
+!results/op3_cellgemma*.npz
+!results/op3_cellgemma*.jsonl.gz
 !results/summary_*.json
 !results/summary_*.csv
