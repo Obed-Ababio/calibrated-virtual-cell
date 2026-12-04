@@ -262,7 +262,10 @@ class CellGemmaPriorExtractor:
 
         g_lp_up = lp_plus[gene_token_ids]
         g_lp_dn = lp_minus[gene_token_ids]
-        signed_log_diff = (p_plus * g_lp_up - p_minus * g_lp_dn) * valid_gene_mask
+        # True Bayes log-odds ratio: log(p_+/p_-) + (log P(g|+) - log P(g|-))
+        # Avoids weighting negative log-probs asymmetrically by p_+ vs p_-, which leaks unigram freq!
+        log_sign_odds = float(np.log(max(p_plus, 1e-8) / max(p_minus, 1e-8)))
+        signed_log_diff = (log_sign_odds + (g_lp_up - g_lp_dn)) * valid_gene_mask
         signed_prob_diff = (p_plus * prob_plus[gene_token_ids] - p_minus * prob_minus[gene_token_ids]) * valid_gene_mask
         return signed_log_diff.astype(np.float32), signed_prob_diff.astype(np.float32)
 

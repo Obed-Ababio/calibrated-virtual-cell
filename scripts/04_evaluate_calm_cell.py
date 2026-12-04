@@ -115,9 +115,14 @@ def evaluate_op3_folds(
 
         key_map = {k: i for i, k in enumerate(p_keys)}
         order = [key_map[k] for k in sample_keys]
-        raw_p = p_npz["signed_log_diff"][order].astype(np.float32)
-        std = np.maximum(raw_p.std(axis=1, keepdims=True), 1e-6)
-        prior_mat = (raw_p - raw_p.mean(axis=1, keepdims=True)) / std
+        # Use `signed_prob_diff` = p_+ * P(g|+) - p_- * P(g|-) (non-negative probabilities, free of
+        # the negative-log unigram frequency confound in legacy `p_+ * log P_+ - p_- * log P_-`).
+        raw_prob = p_npz["signed_prob_diff"][order].astype(np.float32)
+        # Signed power/asinh compression preserves sparse heavy-tailed first-rank probabilities cleanly
+        scale_p = np.maximum(np.percentile(np.abs(raw_prob), 99, axis=1, keepdims=True), 1e-6)
+        compressed_p = np.arcsinh(raw_prob / scale_p)
+        std = np.maximum(compressed_p.std(axis=1, keepdims=True), 1e-6)
+        prior_mat = (compressed_p - compressed_p.mean(axis=1, keepdims=True)) / std
         if "has_rollouts" in p_npz and bool(p_npz["has_rollouts"][0]):
             rollout_mat = p_npz["rollout_lfc"][order].astype(np.float32)
 
@@ -177,13 +182,20 @@ def evaluate_op3_folds(
                 # Select k calibration anchors from cal_pool (deterministic seed per fold)
                 fold_seed = int(fold_name.split("_")[-1]) + 100 * k
                 anc_local = select_anchors_random(len(cal_pool), k=k, seed=fold_seed)
+                anc_chem_only = select_anchors_joint_logdet(
+                    sim_cal_cal, sim_cal_cal, k=k, alpha_bio=0.0
+                )
                 if prior_mat is not None:
                     anc_active_local = select_anchors_joint_logdet(
                         sim_cal_cal, prior_mat[cal_s_idx], k=k, alpha_bio=0.5
                     )
-                    designs = [("random", anc_local), ("active_chem_bio", anc_active_local)]
+                    designs = [
+                        ("random", anc_local),
+                        ("active_chem_only", anc_chem_only),
+                        ("active_chem_bio", anc_active_local),
+                    ]
                 else:
-                    designs = [("random", anc_local)]
+                    designs = [("random", anc_local), ("active_chem_only", anc_chem_only)]
 
                 for design_name, loc_idx in designs:
                     anc_s = cal_s_idx[loc_idx]
