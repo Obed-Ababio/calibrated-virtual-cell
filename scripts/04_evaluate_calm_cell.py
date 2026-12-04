@@ -79,9 +79,30 @@ def evaluate_op3_folds(
 
     prior_mat = None
     rollout_mat = None
+    completed_sample_keys = None
     if priors_path is not None and priors_path.exists():
         p_npz = np.load(priors_path, allow_pickle=True)
-        key_map = {str(k): i for i, k in enumerate(p_npz["sample_keys"])}
+        if "sample_keys" in p_npz:
+            p_keys = [str(k) for k in p_npz["sample_keys"]]
+        else:
+            # Support evaluating mid-run `.partial.npz` checkpoints in prompts_op3.jsonl.gz order
+            import gzip
+
+            p_keys = []
+            with gzip.open(benchmark_dir / "prompts_op3.jsonl.gz", "rt", encoding="utf-8") as gz:
+                for line in gz:
+                    if line.strip():
+                        p_keys.append(str(json.loads(line)["sample_key"]))
+
+        done_mask_p = p_npz["done_mask"].astype(bool) if "done_mask" in p_npz else np.ones(len(p_keys), dtype=bool)
+        completed_sample_keys = {k for k, ok in zip(p_keys, done_mask_p) if ok}
+        if len(completed_sample_keys) < len(p_keys):
+            print(
+                f"NOTE: Evaluating PARTIAL checkpoint ({len(completed_sample_keys)}/{len(p_keys)} prompts completed). "
+                "Only completed cell types/samples will be scored."
+            )
+
+        key_map = {k: i for i, k in enumerate(p_keys)}
         order = [key_map[k] for k in sample_keys]
         raw_p = p_npz["signed_log_diff"][order].astype(np.float32)
         std = np.maximum(raw_p.std(axis=1, keepdims=True), 1e-6)
@@ -97,8 +118,13 @@ def evaluate_op3_folds(
     conformal_checks: List[Dict] = []
 
     for ct in unique_cts:
-        ct_mask = np.array([c == ct for c in cell_types])
+        ct_mask = np.array([
+            c == ct and (completed_sample_keys is None or sample_keys[i] in completed_sample_keys)
+            for i, c in enumerate(cell_types)
+        ])
         ct_indices = np.where(ct_mask)[0]
+        if len(ct_indices) < 20:
+            continue
         ct_drug_to_sample = {compounds[idx]: idx for idx in ct_indices}
 
         # Held-out D1+D2 top-quartile activity cutoff for this lineage
