@@ -14,7 +14,7 @@ echo "=================================================================="
 
 # 1. Reuse preinstalled CUDA PyTorch on RunPod / Lambda / Vast.ai pods; install only light deps
 python3 -c "import torch; assert torch.cuda.is_available(), 'CUDA PyTorch not active!'"
-pip install -q -U transformers accelerate safetensors tokenizers huggingface_hub \
+pip install --break-system-packages -q -U transformers accelerate safetensors tokenizers huggingface_hub \
   numpy scipy pandas pyarrow scikit-learn rdkit anndata h5py pytest
 
 # 2. Verify math & unit tests
