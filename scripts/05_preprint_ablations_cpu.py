@@ -134,6 +134,9 @@ def strip_tokens_from_rollout(txt: str, drop_set: Set[str]) -> str:
     return " ".join(kept)
 
 
+_RANK_FEAT_CACHE: Dict[Tuple[int, str], Tuple[np.ndarray, np.ndarray]] = {}
+
+
 def fit_predict_custom_rank_decoder(
     genes: List[str],
     ctrl_vec: np.ndarray,
@@ -142,8 +145,12 @@ def fit_predict_custom_rank_decoder(
     te_rollout_lists: List[List[str]],
 ) -> np.ndarray:
     gene_to_idx = {g.upper(): i for i, g in enumerate(genes)}
+    cache_ns = len(genes) ^ int(round(float(ctrl_vec.sum()) * 1000))
 
-    def _extract_rank_features(txt: str) -> Tuple[List[int], np.ndarray]:
+    def _extract_rank_features(txt: str) -> Tuple[np.ndarray, np.ndarray]:
+        ck = (cache_ns, txt)
+        if ck in _RANK_FEAT_CACHE:
+            return _RANK_FEAT_CACHE[ck]
         toks = txt.split()
         up = [t[1:].upper() for t in toks if t.startswith("+") and t[1:].upper() in gene_to_idx]
         dn = [t[1:].upper() for t in toks if t.startswith("-") and t[1:].upper() in gene_to_idx]
@@ -164,7 +171,12 @@ def fit_predict_custom_rank_decoder(
                     float(ctrl_vec[gi]),
                 ])
                 idxs.append(gi)
-        return idxs, np.asarray(feats, dtype=np.float32) if feats else np.zeros((0, 7), dtype=np.float32)
+        res = (
+            np.asarray(idxs, dtype=np.int32),
+            np.asarray(feats, dtype=np.float32) if feats else np.zeros((0, 7), dtype=np.float32),
+        )
+        _RANK_FEAT_CACHE[ck] = res
+        return res
 
     x_rows, y_rows = [], []
     for i, r_list in enumerate(anc_rollout_lists):
@@ -437,6 +449,9 @@ def main() -> None:
                     if design_name == "random" and k == 64:
                         for dname, dmat in decoders_5.items():
                             _rec(f"CellGemma_ZeroShot_{dname}Decoder", dmat[te_s_idx] - anc_mean_shift)
+                            # Stage 1+2 pure residual (subtracts prompt baseline_expr - ctrl_expr only)
+                            prompt_delta = (ct_to_base[ct] - ct_to_ctrl[ct])[None, :]
+                            _rec(f"CellGemma_Stage12Residual_{dname}Decoder", dmat[te_s_idx] - prompt_delta)
                             # Model-mean-centered rollout (strips shared generic model signature!)
                             _rec(f"CellGemma_Centered_{dname}Decoder", dmat[te_s_idx] - dmat[anc_s].mean(axis=0, keepdims=True))
 
@@ -498,7 +513,7 @@ def main() -> None:
     print("[3/4] Running 20-seed x 5-fold (100 draws per k) Active Anchor Design distribution...")
     seed_records = []
     for k in [8, 16, 32, 64]:
-        for mname in ["Tanimoto_kNN_LGR", "Morgan_Ridge"]:
+        for mname in ["Tanimoto_kNN_LGR", "Morgan_Ridge", "CellGemma_Retrained_RankDecoder"]:
             # Deterministic active_chem_only and active_chem_bio scores from ev_df
             for slice_label, mask_fn in [
                 ("high_signal_myeloid_cd4_active_q4", lambda d: (d["cell_type"].isin(["Myeloid cells", "T cells CD4+"])) & (d["is_active_q4"])),
@@ -545,8 +560,14 @@ def main() -> None:
                                 w_knn = np.exp(q_sim / 0.15)
                                 w_knn /= np.maximum(w_knn.sum(axis=1, keepdims=True), 1e-12)
                                 pred_res = (w_knn @ y_anc) - anc_ms
-                            else:
+                            elif mname == "Morgan_Ridge":
                                 pred_res = Ridge(alpha=20.0).fit(drug_fps[anc_f], y_anc).predict(drug_fps[te_f_idx]) - anc_ms
+                            else:
+                                anc_rl = [rollouts_by_sample[sample_keys[idx]] for idx in anc_s]
+                                te_rl = [rollouts_by_sample[sample_keys[idx]] for idx in te_s_idx]
+                                pred_res = fit_predict_custom_rank_decoder(
+                                    eval_genes, ct_to_ctrl[ct], anc_rl, y_anc - anc_ms, te_rl
+                                )
 
                             ra = per_row_pearson_delta(pred_res, y_te_res, top_de_k=0)
                             rt = per_row_pearson_delta(pred_res, y_te_res, top_de_k=50)

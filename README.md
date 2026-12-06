@@ -1,63 +1,55 @@
-# Calibrated Virtual Cell: Cross-Tissue Calibration & Biological Noise-Ceiling Audit
+# Do Virtual Cell Foundation Models Transfer to Primary Human Tissue?
+### An Empirical Audit of `CellGemma-E4B` on Primary Human PBMCs (`OP3` / `GSE279945`)
 
-Codebase evaluating whether cancer-line virtual-cell foundation models (`google/cellgemma-e4b`) transfer to **unseen primary human donor tissues** (`OP3` / `GSE279945`: 146 compounds across 6 primary human immune cell types and 3 healthy donors) relative to the **empirical human donor noise ceiling**.
-
-## Key Phase-1 Findings Already Verified on CPU
-
-1. **Clean Negative-Control Fix:** `OP3` flags both inert `Dimethyl Sulfoxide` and potent cancer drugs (`Belinostat`, `Dabrafenib`) with `control=True`. Using `Dimethyl Sulfoxide`-only eliminates the artificial shared residual (`~0.35`) that otherwise inflates naive baselines.
-2. **Human Donor Noise Ceiling ([results/summary_op3_noise_and_cliff_audit.json](results/summary_op3_noise_and_cliff_audit.json)):**
-   * Overall 2-donor $\rightarrow$ 3rd-donor agreement: `0.242` (all genes) / `0.370` (top-50 DEGs).
-   * High-signal primary lineages (`Myeloid` + `CD4+ T`, active `Q4` compounds): **`0.387` (all) / `0.510` (top-50)**.
-   * Cross-donor reproducible chemical cliffs at Morgan Tanimoto $\ge 0.50$: **`0` pairs** (confirming apparent single-slice cliffs in diverse screens are measurement noise).
-3. **Clean-DMSO Chemical Baselines ([results/summary_op3_clean_cpu_baselines.json](results/summary_op3_clean_cpu_baselines.json)):**
-   * On active `Q4` Myeloid + `CD4+ T` cells, chemical `k-NN` scores **`-0.013` ($k=8$)** and **`0.076` ($k=16$)** vs. the **`0.510`** human donor ceiling, requiring **$k=64$** tested drugs (`0.350`) to approach ceiling.
-   * Exact Barber et al. (2021) **Jackknife+** intervals at $k=16, \alpha=0.10$ achieve **`90.8%` empirical coverage**.
+- **Preprint Manuscript (PDF):** [`paper/preprint_v1.pdf`](paper/preprint_v1.pdf) (LaTeX source: [`paper/preprint_v1.tex`](paper/preprint_v1.tex))
+- **Executive Scientific Brief:** [`docs/FINDINGS_FOR_SCIENTIST_REVIEW.md`](docs/FINDINGS_FOR_SCIENTIST_REVIEW.md)
+- **License:** [MIT License](LICENSE) (code, benchmark splits, and evaluation outputs; `OP3` / `GSE279945` is public open-access data; `google/cellgemma-e4b` is Apache 2.0)
 
 ---
 
-## Option A: Full Unquantized `bfloat16` Run on a Cloud GPU (Recommended for NeurIPS Paper)
+## Headline Summary
 
-Rent **1× L40S (48 GB)**, **RTX 6000 Ada / A6000 (48 GB)**, **A100 (40/80 GB)**, or **H100 (80 GB)** with a standard PyTorch CUDA template (e.g., on RunPod, Lambda Labs, or Vast.ai — total cost **~\$1.50–\$3.00** for ~45–60 min):
+We audit Google DeepMind's `google/cellgemma-e4b` (8B total / 4.5B active parameters, evaluated in full unquantized `bfloat16` across `2,607` official $T=0.7$ rollouts, `355` input-prompt ablation rollouts, and all five relevant pretrained decoders) on donor-resolved primary human peripheral blood mononuclear cells (`OP3` / `GSE279945`: 146 LINCS-overlapping compounds, 6 immune lineages, 3 healthy donors).
 
-```bash
-git clone https://github.com/Obed-Ababio/calibrated-virtual-cell.git
-cd calibrated-virtual-cell
-
-# Runs pytest -> official Panobinostat sanity check -> batched bf16 3-rollout extraction -> full evaluation
-bash scripts/run_cloud_gpu.sh 8 3
-```
-*(If using an 80 GB A100/H100, you can pass batch size `16`: `bash scripts/run_cloud_gpu.sh 16 3`.)*
-
-When it finishes, push the saved outputs back and **stop the cloud pod**:
-```bash
-git add results/op3_cellgemma_bf16* results/summary_op3_bf16*
-git commit -m "Add full bfloat16 CellGemma multi-rollout results"
-git push
-```
+1. **Matched-Budget Transfer Failure (`k = 64` primary-cell anchor compounds):** On active compounds in high-signal primary `Myeloid` and `CD4+ T` cells (leave-one-donor-out ceiling $r = 0.510$ on top-50 DEGs), 2D Morgan fingerprints reach **`r = 0.347`** (`Tanimoto k-NN`, 68% of donor ceiling) and **`r = 0.351`** (`Morgan Ridge`, 69% of ceiling), whereas retraining `CellGemma`'s rank decoder on the identical 64 primary-cell compounds reaches only **`r = 0.074`** ($p = 2.19 \times 10^{-4}$ across $n = 52$ unique active compounds; $0.132$ vs. $0.016$, $p = 1.30 \times 10^{-5}$ across all $n = 146$ compounds and 6 lineages).
+2. **Residual-Only Peak vs. Generic Signature Collapse:** Across the entire study, `CellGemma`'s highest score on any scoring path is **`r = +0.121`** (`stage12_residual_only` on the baseline `Parse` prompt), which collapses to **`r = +0.027`** upon model-centering across compounds—reflecting that `84.0%` of `CellGemma`'s predicted LFC variance (`46.4%` of Stage-1 residual energy) is a single compound-invariant signature rather than drug-specific pharmacology.
+3. **Exhaustive Input-Prompt & Housekeeping Masking Ablations:** Pairing `Tahoe` or `SciPlex` global shifts with their matched decoders, supplying the true out-of-fold empirical `OP3` mean-global baseline, prompting at `10 µM`, or stripping mitochondrial (`MT-*`) and ribosomal (`RP[SL]*`) transcripts before or after inference fails to rescue transfer.
 
 ---
 
-## Option B: Quick Local 4-Bit Check on RTX 3080 Ti (12 GB VRAM)
+## Reproducing All Tables & Figures on CPU (From Included `bfloat16` Outputs)
 
-All benchmark inputs (`benchmarks/op3_pbmc/`, `4.9 MB` total) are tracked in Git—**no large raw `.h5ad` downloads are needed on the GPU workstation.**
+All curated benchmark arrays (`benchmarks/op3_pbmc/`) and raw `bfloat16` model rollouts/priors (`results/op3_cellgemma_bf16_priors.*`, `results/op3_prompt_ablations_bf16.*`) are included directly in this repository:
 
 ```bash
-git clone <YOUR_GITHUB_REPO_URL> calibrated-virtual-cell
-cd calibrated-virtual-cell
-
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -U pip
-pip install -r requirements.txt
+pip install -r requirements.txt matplotlib
 
-# 1. Verify unit tests pass
+# 1. Run unit tests
 pytest -q
 
-# 2. Extract deterministic 2-step CellGemma-E4B priors (~6.2 GB VRAM in 4-bit NF4, auto-checkpoints)
-python scripts/03_extract_cellgemma_priors_gpu.py --load_mode 4bit
+# 2. Reproduce main 5-fold cross-validation evaluation
+python scripts/04_evaluate_calm_cell.py \
+  --priors results/op3_cellgemma_bf16_priors.npz \
+  --output_prefix results/summary_op3_bf16
 
-# 3. Evaluate Zero-Shot CellGemma & Cross-Tissue Subspace Calibration vs. Chemical Baselines & Donor Ceiling
-python scripts/04_evaluate_calm_cell.py --priors results/op3_cellgemma_priors.npz
+# 3. Reproduce variance decomposition, 20-seed scaling, Holm-Bonferroni tests & housekeeping masking
+python scripts/05_preprint_ablations_cpu.py
+
+# 4. Reproduce 6-variant bfloat16 input-prompt & residual-only scoring table
+python scripts/06c_score_prompt_ablations_cpu.py
+
+# 5. Regenerate all 4 publication figures (paper/figures/fig1..fig4.{pdf,png})
+python scripts/07_generate_preprint_figures.py
 ```
 
-*(Optional exact `bfloat16` mode using CPU RAM spillover for Per-Layer Embeddings: `--load_mode bf16_offload`.)*
+## Re-Running Full `bfloat16` GPU Extraction From Scratch (~48 GB VRAM)
+
+```bash
+# Main 869-prompt extraction (3x T=0.7 rollouts + 2-step KV-cached priors)
+bash scripts/run_cloud_gpu.sh 8 3
+
+# 355-prompt input/baseline/dose ablation on active Myeloid + CD4+ T compounds
+python scripts/06b_run_prompt_ablations_gpu.py --batch_size 8 --num_rollouts 2 --max_new_tokens 512
+```

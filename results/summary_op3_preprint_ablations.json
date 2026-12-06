@@ -231,6 +231,41 @@
       "paired_t_pvalue_vs_knn": 0.00021874971969968027
     },
     {
+      "method": "CellGemma_Stage12Residual_emeraldbayDecoder",
+      "high_signal_pearson_all": 0.0294,
+      "high_signal_pearson_top50": 0.1574,
+      "diff_vs_knn_top50": -0.1897,
+      "paired_t_pvalue_vs_knn": 0.0030644559172908056
+    },
+    {
+      "method": "CellGemma_Stage12Residual_l1000Decoder",
+      "high_signal_pearson_all": 0.0251,
+      "high_signal_pearson_top50": 0.1206,
+      "diff_vs_knn_top50": -0.2265,
+      "paired_t_pvalue_vs_knn": 0.0013868679936328864
+    },
+    {
+      "method": "CellGemma_Stage12Residual_parseDecoder",
+      "high_signal_pearson_all": 0.0282,
+      "high_signal_pearson_top50": 0.1372,
+      "diff_vs_knn_top50": -0.21,
+      "paired_t_pvalue_vs_knn": 0.0015848184115203412
+    },
+    {
+      "method": "CellGemma_Stage12Residual_sciplexDecoder",
+      "high_signal_pearson_all": 0.0226,
+      "high_signal_pearson_top50": 0.1182,
+      "diff_vs_knn_top50": -0.2289,
+      "paired_t_pvalue_vs_knn": 0.0006910005551116689
+    },
+    {
+      "method": "CellGemma_Stage12Residual_tahoeDecoder",
+      "high_signal_pearson_all": 0.0265,
+      "high_signal_pearson_top50": 0.1281,
+      "diff_vs_knn_top50": -0.219,
+      "paired_t_pvalue_vs_knn": 0.0011511614298692554
+    },
+    {
       "method": "CellGemma_ZeroShot_Logit",
       "high_signal_pearson_all": 0.0039,
       "high_signal_pearson_top50": 0.0031,
@@ -425,7 +460,7 @@
       "seeds_beaten_by_chem_only_out_of_20": 1,
       "paired_t_pvalue_chem_vs_20seed_random": 0.06752752827979486,
       "paired_t_pvalue_chem_bio_vs_chem_only": 0.9325724258389726,
-      "p_holm_chem_vs_random_8tests": 0.5402202262383589
+      "p_holm_chem_vs_random_8tests": 0.8103303393575383
     },
     {
       "slice": "high_signal_myeloid_cd4_active_q4",
@@ -463,6 +498,44 @@
       "seeds_beaten_by_chem_only_out_of_20": 17,
       "paired_t_pvalue_chem_vs_20seed_random": 0.576552546147758,
       "paired_t_pvalue_chem_bio_vs_chem_only": 0.4305650436366672,
+      "p_holm_chem_vs_random_8tests": 1.0
+    },
+    {
+      "slice": "high_signal_myeloid_cd4_active_q4",
+      "k_anchors": 8,
+      "method": "CellGemma_Retrained_RankDecoder",
+      "random_20seed_mean_top50": 0.0072,
+      "random_20seed_sd_top50": 0.0378,
+      "random_20seed_min_top50": -0.0657,
+      "random_20seed_max_top50": 0.0769,
+      "random_20seed_ci95_top50": [
+        -0.0608,
+        0.0674
+      ],
+      "active_chem_only_top50": -0.0393,
+      "active_chem_bio_top50": 0.0117,
+      "seeds_beaten_by_chem_only_out_of_20": 3,
+      "paired_t_pvalue_chem_vs_20seed_random": 0.42194403909292266,
+      "paired_t_pvalue_chem_bio_vs_chem_only": 0.49713659457844167,
+      "p_holm_chem_vs_random_8tests": 1.0
+    },
+    {
+      "slice": "overall_all_celltypes",
+      "k_anchors": 8,
+      "method": "CellGemma_Retrained_RankDecoder",
+      "random_20seed_mean_top50": 0.0032,
+      "random_20seed_sd_top50": 0.0081,
+      "random_20seed_min_top50": -0.014,
+      "random_20seed_max_top50": 0.0226,
+      "random_20seed_ci95_top50": [
+        -0.0104,
+        0.0199
+      ],
+      "active_chem_only_top50": 0.004,
+      "active_chem_bio_top50": -0.0023,
+      "seeds_beaten_by_chem_only_out_of_20": 13,
+      "paired_t_pvalue_chem_vs_20seed_random": 0.9479881894830042,
+      "paired_t_pvalue_chem_bio_vs_chem_only": 0.5815427900233104,
       "p_holm_chem_vs_random_8tests": 1.0
     },
     {
@@ -543,6 +616,44 @@
     },
     {
       "slice": "high_signal_myeloid_cd4_active_q4",
+      "k_anchors": 16,
+      "method": "CellGemma_Retrained_RankDecoder",
+      "random_20seed_mean_top50": 0.0244,
+      "random_20seed_sd_top50": 0.0351,
+      "random_20seed_min_top50": -0.0542,
+      "random_20seed_max_top50": 0.0736,
+      "random_20seed_ci95_top50": [
+        -0.0422,
+        0.0724
+      ],
+      "active_chem_only_top50": -0.0497,
+      "active_chem_bio_top50": -0.012,
+      "seeds_beaten_by_chem_only_out_of_20": 1,
+      "paired_t_pvalue_chem_vs_20seed_random": 0.06208351847075115,
+      "paired_t_pvalue_chem_bio_vs_chem_only": 0.29151946043540244,
+      "p_holm_chem_vs_random_8tests": 0.7450022216490138
+    },
+    {
+      "slice": "overall_all_celltypes",
+      "k_anchors": 16,
+      "method": "CellGemma_Retrained_RankDecoder",
+      "random_20seed_mean_top50": 0.0085,
+      "random_20seed_sd_top50": 0.0075,
+      "random_20seed_min_top50": -0.0023,
+      "random_20seed_max_top50": 0.024,
+      "random_20seed_ci95_top50": [
+        -0.0013,
+        0.0218
+      ],
+      "active_chem_only_top50": -0.0015,
+      "active_chem_bio_top50": 0.0057,
+      "seeds_beaten_by_chem_only_out_of_20": 1,
+      "paired_t_pvalue_chem_vs_20seed_random": 0.20897096228951523,
+      "paired_t_pvalue_chem_bio_vs_chem_only": 0.33869304221331153,
+      "p_holm_chem_vs_random_8tests": 1.0
+    },
+    {
+      "slice": "high_signal_myeloid_cd4_active_q4",
       "k_anchors": 32,
       "method": "Tanimoto_kNN_LGR",
       "random_20seed_mean_top50": 0.1629,
@@ -619,6 +730,44 @@
     },
     {
       "slice": "high_signal_myeloid_cd4_active_q4",
+      "k_anchors": 32,
+      "method": "CellGemma_Retrained_RankDecoder",
+      "random_20seed_mean_top50": 0.0403,
+      "random_20seed_sd_top50": 0.0303,
+      "random_20seed_min_top50": -0.0084,
+      "random_20seed_max_top50": 0.0883,
+      "random_20seed_ci95_top50": [
+        -0.0034,
+        0.0864
+      ],
+      "active_chem_only_top50": 0.0195,
+      "active_chem_bio_top50": -0.0065,
+      "seeds_beaten_by_chem_only_out_of_20": 7,
+      "paired_t_pvalue_chem_vs_20seed_random": 0.47661798195879745,
+      "paired_t_pvalue_chem_bio_vs_chem_only": 0.35739509724335483,
+      "p_holm_chem_vs_random_8tests": 1.0
+    },
+    {
+      "slice": "overall_all_celltypes",
+      "k_anchors": 32,
+      "method": "CellGemma_Retrained_RankDecoder",
+      "random_20seed_mean_top50": 0.0092,
+      "random_20seed_sd_top50": 0.0049,
+      "random_20seed_min_top50": 0.0015,
+      "random_20seed_max_top50": 0.0194,
+      "random_20seed_ci95_top50": [
+        0.0018,
+        0.0171
+      ],
+      "active_chem_only_top50": 0.0087,
+      "active_chem_bio_top50": 0.0039,
+      "seeds_beaten_by_chem_only_out_of_20": 9,
+      "paired_t_pvalue_chem_vs_20seed_random": 0.9027052040079168,
+      "paired_t_pvalue_chem_bio_vs_chem_only": 0.6353503615506316,
+      "p_holm_chem_vs_random_8tests": 1.0
+    },
+    {
+      "slice": "high_signal_myeloid_cd4_active_q4",
       "k_anchors": 64,
       "method": "Tanimoto_kNN_LGR",
       "random_20seed_mean_top50": 0.2555,
@@ -691,6 +840,44 @@
       "seeds_beaten_by_chem_only_out_of_20": 12,
       "paired_t_pvalue_chem_vs_20seed_random": 0.7088760958838534,
       "paired_t_pvalue_chem_bio_vs_chem_only": 0.7055175961377792,
+      "p_holm_chem_vs_random_8tests": 1.0
+    },
+    {
+      "slice": "high_signal_myeloid_cd4_active_q4",
+      "k_anchors": 64,
+      "method": "CellGemma_Retrained_RankDecoder",
+      "random_20seed_mean_top50": 0.0593,
+      "random_20seed_sd_top50": 0.0175,
+      "random_20seed_min_top50": 0.0153,
+      "random_20seed_max_top50": 0.0923,
+      "random_20seed_ci95_top50": [
+        0.0254,
+        0.0883
+      ],
+      "active_chem_only_top50": 0.0425,
+      "active_chem_bio_top50": 0.022,
+      "seeds_beaten_by_chem_only_out_of_20": 4,
+      "paired_t_pvalue_chem_vs_20seed_random": 0.29510867638281585,
+      "paired_t_pvalue_chem_bio_vs_chem_only": 0.246963768827578,
+      "p_holm_chem_vs_random_8tests": 1.0
+    },
+    {
+      "slice": "overall_all_celltypes",
+      "k_anchors": 64,
+      "method": "CellGemma_Retrained_RankDecoder",
+      "random_20seed_mean_top50": 0.0166,
+      "random_20seed_sd_top50": 0.0041,
+      "random_20seed_min_top50": 0.0107,
+      "random_20seed_max_top50": 0.0245,
+      "random_20seed_ci95_top50": [
+        0.0109,
+        0.0239
+      ],
+      "active_chem_only_top50": 0.012,
+      "active_chem_bio_top50": 0.0154,
+      "seeds_beaten_by_chem_only_out_of_20": 3,
+      "paired_t_pvalue_chem_vs_20seed_random": 0.2842281520080805,
+      "paired_t_pvalue_chem_bio_vs_chem_only": 0.4290114960044313,
       "p_holm_chem_vs_random_8tests": 1.0
     }
   ],
