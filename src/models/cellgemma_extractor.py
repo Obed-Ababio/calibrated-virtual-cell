@@ -195,6 +195,7 @@ class CellGemmaPriorExtractor:
                 self.cfg.model_id,
                 torch_dtype=torch.bfloat16,
                 device_map="auto",
+                use_kernels=False,
             ).eval()
 
         return self

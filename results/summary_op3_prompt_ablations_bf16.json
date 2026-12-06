@@ -1,0 +1,306 @@
+{
+  "prompt_ablation_summary": [
+    {
+      "prompt_variant": "baseline_parse_1uM",
+      "n_active_conditions": 71,
+      "logit_2step_pearson_all": 0.0056,
+      "logit_2step_pearson_top50": 0.0094,
+      "matched_decoder_uncentered_all": -0.0041,
+      "matched_decoder_uncentered_top50": 0.0167,
+      "stage12_residual_only_all": 0.0206,
+      "stage12_residual_only_top50": 0.1208,
+      "model_centered_drug_specific_all": 0.0178,
+      "model_centered_drug_specific_top50": 0.0267,
+      "pct_MT_in_top20_emitted": 16.11,
+      "pct_Ribosomal_in_top20_emitted": 7.62
+    },
+    {
+      "prompt_variant": "tahoe_matched",
+      "n_active_conditions": 71,
+      "logit_2step_pearson_all": 0.0055,
+      "logit_2step_pearson_top50": 0.0135,
+      "matched_decoder_uncentered_all": -0.0935,
+      "matched_decoder_uncentered_top50": -0.1861,
+      "stage12_residual_only_all": 0.0129,
+      "stage12_residual_only_top50": 0.0903,
+      "model_centered_drug_specific_all": 0.018,
+      "model_centered_drug_specific_top50": 0.0084,
+      "pct_MT_in_top20_emitted": 17.24,
+      "pct_Ribosomal_in_top20_emitted": 9.79
+    },
+    {
+      "prompt_variant": "sciplex_matched",
+      "n_active_conditions": 71,
+      "logit_2step_pearson_all": 0.0042,
+      "logit_2step_pearson_top50": 0.0123,
+      "matched_decoder_uncentered_all": -0.1104,
+      "matched_decoder_uncentered_top50": -0.2153,
+      "stage12_residual_only_all": 0.0143,
+      "stage12_residual_only_top50": 0.0979,
+      "model_centered_drug_specific_all": 0.0116,
+      "model_centered_drug_specific_top50": -0.0057,
+      "pct_MT_in_top20_emitted": 16.6,
+      "pct_Ribosomal_in_top20_emitted": 8.75
+    },
+    {
+      "prompt_variant": "op3_fold_mean_global",
+      "n_active_conditions": 71,
+      "logit_2step_pearson_all": 0.0018,
+      "logit_2step_pearson_top50": 0.0048,
+      "matched_decoder_uncentered_all": -0.0014,
+      "matched_decoder_uncentered_top50": 0.0506,
+      "stage12_residual_only_all": 0.0001,
+      "stage12_residual_only_top50": 0.0663,
+      "model_centered_drug_specific_all": 0.0078,
+      "model_centered_drug_specific_top50": 0.0141,
+      "pct_MT_in_top20_emitted": 17.08,
+      "pct_Ribosomal_in_top20_emitted": 9.57
+    },
+    {
+      "prompt_variant": "clean_source_no_mt_rp",
+      "n_active_conditions": 71,
+      "logit_2step_pearson_all": 0.0048,
+      "logit_2step_pearson_top50": 0.0086,
+      "matched_decoder_uncentered_all": 0.0103,
+      "matched_decoder_uncentered_top50": 0.0413,
+      "stage12_residual_only_all": 0.0108,
+      "stage12_residual_only_top50": 0.0523,
+      "model_centered_drug_specific_all": -0.0094,
+      "model_centered_drug_specific_top50": -0.0466,
+      "pct_MT_in_top20_emitted": 0.37,
+      "pct_Ribosomal_in_top20_emitted": 1.47
+    },
+    {
+      "prompt_variant": "high_dose_10uM",
+      "n_active_conditions": 71,
+      "logit_2step_pearson_all": 0.0068,
+      "logit_2step_pearson_top50": 0.0233,
+      "matched_decoder_uncentered_all": -0.0954,
+      "matched_decoder_uncentered_top50": -0.1836,
+      "stage12_residual_only_all": 0.0172,
+      "stage12_residual_only_top50": 0.0728,
+      "model_centered_drug_specific_all": 0.0169,
+      "model_centered_drug_specific_top50": 0.0131,
+      "pct_MT_in_top20_emitted": 12.94,
+      "pct_Ribosomal_in_top20_emitted": 10.17
+    }
+  ],
+  "myeloid_case_studies_across_variants": [
+    {
+      "drug": "Vorinostat",
+      "prompt_variant": "baseline_parse_1uM",
+      "rollout1_top12_tokens": [
+        "+HLA-DRB5",
+        "-MT-CO3",
+        "+CHI3L1",
+        "-MT-CYB",
+        "+MMP9",
+        "-MT-ND3",
+        "+CTSL",
+        "-MT-ND2",
+        "+C1QB",
+        "-MT-ATP6",
+        "+C1QA",
+        "-LYZ"
+      ]
+    },
+    {
+      "drug": "Trametinib",
+      "prompt_variant": "baseline_parse_1uM",
+      "rollout1_top12_tokens": [
+        "+IFI30",
+        "-MT-ATP6",
+        "+PDE4B",
+        "-MT-ND3",
+        "+IFITM3",
+        "-C15ORF48",
+        "+MPP1",
+        "-MT-CYB",
+        "+SERPING1",
+        "-MT-CO3",
+        "+APOL3",
+        "-MT-ND1"
+      ]
+    },
+    {
+      "drug": "Vorinostat",
+      "prompt_variant": "tahoe_matched",
+      "rollout1_top12_tokens": [
+        "+IL1RN",
+        "-MT-CYB",
+        "+CHI3L1",
+        "-MT-CO3",
+        "+IL1B",
+        "-MT-ND2",
+        "+CCL24",
+        "-MT-ND3",
+        "+EGR2",
+        "-MT-CO2",
+        "+MMP9",
+        "-MT-ATP6"
+      ]
+    },
+    {
+      "drug": "Trametinib",
+      "prompt_variant": "tahoe_matched",
+      "rollout1_top12_tokens": [
+        "+SOD2",
+        "-COTL1",
+        "+KYNU",
+        "-RPL23",
+        "+SLC39A8",
+        "-ATP5F1E",
+        "+PLD1",
+        "-RPL12",
+        "+THBS1",
+        "-TMSB10",
+        "+PDE4DIP",
+        "-ACTB"
+      ]
+    },
+    {
+      "drug": "Vorinostat",
+      "prompt_variant": "sciplex_matched",
+      "rollout1_top12_tokens": [
+        "+HLA-DRB5",
+        "-MT-CYB",
+        "+IFI30",
+        "-MT-CO1",
+        "+CHI3L1",
+        "-MT-CO3",
+        "+MMP9",
+        "-MT-ND2",
+        "+MT1G",
+        "-MT-ATP6",
+        "+MT1F",
+        "-MT-CO2"
+      ]
+    },
+    {
+      "drug": "Trametinib",
+      "prompt_variant": "sciplex_matched",
+      "rollout1_top12_tokens": [
+        "+IFI30",
+        "-MT-ATP6",
+        "+APOBEC3A",
+        "-MT-CO3",
+        "+HLA-DRB5",
+        "-MT-ND3",
+        "+SERPING1",
+        "-MT-CYB",
+        "+TNFSF10",
+        "-MT-ND2",
+        "+IFITM3",
+        "-TMSB4X"
+      ]
+    },
+    {
+      "drug": "Vorinostat",
+      "prompt_variant": "op3_fold_mean_global",
+      "rollout1_top12_tokens": [
+        "+IFI30",
+        "-C15ORF48",
+        "+CCL24",
+        "-LYZ",
+        "+HLA-DRB5",
+        "-MT-CYB",
+        "+HMOX1",
+        "-MT-CO3",
+        "+A2M",
+        "-MT-ND3",
+        "+HSPA1A",
+        "-S100A10"
+      ]
+    },
+    {
+      "drug": "Trametinib",
+      "prompt_variant": "op3_fold_mean_global",
+      "rollout1_top12_tokens": [
+        "+KCNMA1",
+        "-C15ORF48",
+        "+IFI27",
+        "-CAPG",
+        "+IFI30",
+        "-MT-ND3",
+        "+IFITM3",
+        "-MT-CYB",
+        "+LGMN",
+        "-RPS12",
+        "+SERPING1",
+        "-RPS27A"
+      ]
+    },
+    {
+      "drug": "Vorinostat",
+      "prompt_variant": "clean_source_no_mt_rp",
+      "rollout1_top12_tokens": [
+        "+LGMN",
+        "-LYZ",
+        "+CCL8",
+        "-S100A10",
+        "+XCR1",
+        "-TMSB10",
+        "+SERPINB2",
+        "-FCN1",
+        "+HRH1",
+        "-FGL2",
+        "+SLC36A1",
+        "-TMSB4X"
+      ]
+    },
+    {
+      "drug": "Trametinib",
+      "prompt_variant": "clean_source_no_mt_rp",
+      "rollout1_top12_tokens": [
+        "+PDE4B",
+        "-SH3BGRL3",
+        "+GAS7",
+        "-S100A11",
+        "+KCNMA1",
+        "-S100A9",
+        "+DAPK1",
+        "-S100A10",
+        "+ARHGAP17",
+        "-TUBA1B",
+        "+SIGLEC1",
+        "-ARPC2"
+      ]
+    },
+    {
+      "drug": "Vorinostat",
+      "prompt_variant": "high_dose_10uM",
+      "rollout1_top12_tokens": [
+        "+HLA-DRB5",
+        "-C15ORF48",
+        "+HSPA1B",
+        "-MT-CO3",
+        "+IFI30",
+        "-MT-ND3",
+        "+CHI3L1",
+        "-MT-CYB",
+        "+MMP9",
+        "-MT-ND2",
+        "+HSPA1A",
+        "-MT-CO1"
+      ]
+    },
+    {
+      "drug": "Trametinib",
+      "prompt_variant": "high_dose_10uM",
+      "rollout1_top12_tokens": [
+        "+HMOX1",
+        "-C15ORF48",
+        "+IFI30",
+        "-MT-ND3",
+        "+CTSL",
+        "-MT-CYB",
+        "+LGMN",
+        "-MT-ATP6",
+        "+SERPING1",
+        "-RPS27A",
+        "+CCL8",
+        "-RPS12"
+      ]
+    }
+  ]
+}

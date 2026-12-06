@@ -1,93 +1,88 @@
-# Empirical Audit: Does `CellGemma-E4B` Transfer to Primary Human Blood Cells?
+# Empirical Audit (v1 Preprint Package): Does `CellGemma-E4B` Transfer to Primary Human Blood Cells?
 
-**Prepared for scientific review** | **Date:** December 5, 2026  
-**Model tested:** `google/cellgemma-e4b` (Google DeepMind, released Dec 1, 2026; Gemma 4 E4B, full unquantized `bfloat16`)  
-**Benchmark:** Open Problems Single-Cell Perturbations (`OP3` / `GSE279945`) — primary human PBMCs across 3 healthy donors, 6 immune cell types, 146 small-molecule compounds, 869 donor-matched drug conditions.  
-**Reproducible code & raw outputs:** `https://github.com/Obed-Ababio/calibrated-virtual-cell` (commit `c217b13`)
-
----
-
-## Executive Summary (TL;DR)
-
-We tested whether Google DeepMind's newly released virtual cell foundation model (`CellGemma-E4B`, trained on cancer cell lines `Tahoe-100M`/`L1000` and PBMC cytokine perturbations `Parse-10M`) can predict small-molecule transcriptional responses in **real primary human immune cells** (`OP3` PBMCs).
-
-1. **Zero-shot `CellGemma-E4B` fails to transfer to primary human PBMCs — even at full unquantized `bfloat16` precision with DeepMind's official `3× T=0.7` rollouts and both official decoders (`Tahoe` & `Parse`).** On active drugs in high-signal primary human `Myeloid` and `CD4+ T` cells (where human-to-human donor reproducibility is `r = 0.510` on top-50 DEGs), zero-shot `CellGemma` scores **`r = +0.007`** (`Parse` decoder) and **`r = -0.162`** (`Tahoe` decoder — negatively correlated).
-2. **Few-shot calibration cannot rescue the prior.** Even after retraining DeepMind's `ExpressionDecoder` or fitting a cross-tissue subspace directly on 64 real PBMC anchor compounds, `CellGemma` reaches only `r = 0.061` (top-50 DEGs) on active `Myeloid`/`CD4+ T` drugs.
-3. **Simple 2D chemical fingerprints beat `CellGemma` by ~6× and reach 69% of the human donor ceiling.** Given the exact same 64 primary-cell anchor compounds, a simple `RDKit` Morgan fingerprint baseline (`Tanimoto k-NN` / `Morgan Ridge`) reaches **`r = 0.350`** on top-50 DEGs (`p < 0.0001` vs. all `CellGemma` variants across `n = 146` independent compounds).
-4. **Why it fails (mechanistic gene-level inspection):** Because `CellGemma` saw small molecules mainly in immortalized cancer monocultures (`Tahoe`/`L1000`) and saw primary PBMCs mainly under cytokine stimulation (`Parse-10M`), prompting it with a small molecule in primary human `Myeloid` cells causes it to **(a)** hallucinate acute inflammatory cytokine signatures (`+IL1B`, `+CXCL8`, `+CXCL1/2/3/5`) for immunosuppressive HDAC inhibitors like `Belinostat`, and **(b)** fill nearly half of its top down-regulated slots with mitochondrial stress/housekeeping transcripts (`-MT-CO3`, `-MT-ATP6`, `-MT-ND2`, `-MT-CYB`).
+**Prepared for final scientific sign-off** | **Updated:** December 6, 2026  
+**Model audited:** `google/cellgemma-e4b` (Google DeepMind, released Dec 1, 2026; Gemma 4 E4B, full unquantized `bfloat16`)  
+**Benchmark:** Open Problems Single-Cell Perturbations (`OP3` / `GSE279945`) — primary human PBMCs across 3 healthy donors, 6 immune lineages, 146 LINCS-overlapping small molecules, 869 donor-matched drug conditions.  
+**Compiled v1 Preprint PDF:** [`paper/preprint_v1.pdf`](../paper/preprint_v1.pdf) (`paper/preprint_v1.tex`)
 
 ---
 
-## 1. Experimental Setup & Quality Controls
+## Summary of Fixes Applied from Scientific Review
 
-Before trusting any negative result, we audited the dataset, baseline controls, and model inference pipeline:
-
-- **Clean negative controls:** `OP3` includes positive-control cancer drugs (`Belinostat`, `Dabrafenib`) tagged `control == True`. We strictly excluded them from the baseline and computed all log-fold changes ($\Delta$ vs. `Dimethyl Sulfoxide`-only wells) matched by donor and cell type.
-- **Compound overlap with `L1000`:** `147/147` (`100%`) of `OP3` compounds have LINCS IDs (`96.6%` Broad `BRD` IDs). Thus, this benchmark specifically tests **cross-tissue transfer of known compounds** from cancer cell lines into primary human immune cells — not unseen chemical space.
-- **Exact human donor noise ceiling:** Because `OP3` profiles 3 healthy human donors, we measured how well the mean of 2 donors predicts the held-out 3rd donor (`donor_2v1` Pearson $r$ on $\Delta$):
-  - **High-signal cell types:** `Myeloid cells` (`r = 0.442` all 3,000 genes / `0.528` top-50 DEGs) and `T cells CD4+` (`0.333` / `0.491`).
-  - **Moderate-signal:** `B cells` (`0.281` / `0.361`) and `NK cells` (`0.227` / `0.390`).
-  - **Low-signal / rare subsets:** `T regulatory cells` (`0.112` / `0.276`) and `T cells CD8+` (`0.058` / `0.169`).
-  - **Overall across all 6 cell types:** `0.242` all genes / `0.370` top-50 DEGs.
-  - **Active Q4 drugs in `Myeloid` + `CD4+ T`:** `0.387` all genes / **`0.510`** top-50 DEGs.
-- **Inference sanity check (verified before running `OP3`):** We ran DeepMind's exact official `Panobinostat` (`Tahoe`) prompt in unquantized `bfloat16` on an NVIDIA RTX A6000 (48 GB). It produced 254 clean residual DEGs (`+HSP90AA1 -MDM2 +H1-0 -SMAD3 +H3-3B ...`), confirming weights, tokenizer, chat template, and decoder loading were exact.
-- **Full evaluation protocol:**
-  - All 869 prompts evaluated in **unquantized `bfloat16`** (`3 × T=0.7` official rollouts = `2,607` full generations, plus deterministic 2-step KV-cached directional probabilities).
-  - 5-fold compound-level cross-validation (no compound appears in both anchor set and test set); statistical tests paired at the **compound level** (`n = 146`), not pooled over correlated cell-type rows.
+Every statistical, framing, and ablation point from the first review has been executed and verified against the raw `.npz` / `.json` outputs:
+1. **Corrected $p$-value reporting & multiplicity control:** Removed the $p < 0.0001$ summary overstatement. Designated **one pre-specified primary test** (matched-budget $k = 64$ random anchors: `Tanimoto k-NN` vs. `CellGemma Retrained Decoder`, $p = 2.19 \times 10^{-4}$ on active high-signal compounds [$n=52$]; $p = 1.30 \times 10^{-5}$ across all 6 lineages [$n=146$]) and applied **Holm–Bonferroni** FWER correction across the full 96-test secondary grid (reporting zero-shot `Parse` $p = 0.0125$, $p_{\text{Holm}} = 0.5625$ and `Tahoe` $p = 0.0317$, $p_{\text{Holm}} = 1.00$ on the 6-lineage diluted slice without overstatement).
+2. **Foregrounded matched-budget comparison & flat scaling curve:** Both `Tanimoto k-NN` and `CellGemma Retrained Decoder` receive the exact same $k \in \{8, 16, 32, 64\}$ labeled primary-cell compounds. Chemistry climbs monotonically (`0.055 → 0.087 → 0.163 → 0.256` across 20 random seeds; `0.123 → 0.185 → 0.256 → 0.310` with chemical diversity; `0.347` on the primary reference fold draw), whereas `CellGemma` flatlines (`0.070 → 0.024 → 0.029 → 0.061`).
+3. **Added mechanistic variance decomposition across all 869 conditions:** Confirmed across all 6 lineages that **`84.0%`** of `CellGemma`'s predicted LFC energy (`46.4%` of pure Stage-1 residual energy) is a single compound-invariant perturbation signature anti-correlated with true average drug responses (`r = -0.205` mean; `-0.086` in `Myeloid`, `-0.282` in `CD4+ T`), while the `16.0%` compound-specific remainder correlates with truth at only `r = +0.025` (top-50 DEGs) / `+0.009` (all 3,000 genes). Evaluated all **5 pretrained decoders** (`tahoe`, `sciplex`, `emeraldbay`, `l1000`, `parse`) both raw and model-mean-centered; all stay $\le 0.068$.
+4. **20-seed active anchor design check (demoted from headline to secondary observation):** Across 20 random seeds $\times$ 5 folds ($100$ draws per $k$), log-det chemical diversity beats `19/20` random draws at $k = 16$ (`0.185` vs. `0.087 ± 0.052`) by avoiding degenerate random panels, **but does not survive per-compound paired $t$-testing (`p = 0.18`) or Holm correction**, whereas adding `CellGemma` priors (`active_chem_bio`) degrades chemical selection (`0.185 → 0.142`). Framed strictly as a secondary stability observation, not a headline method claim.
+5. **Pre-empted prompting, baseline, dose, and `MT-*`/`RP*` objections with hard `bfloat16` ablations:** Ran 355 new unquantized `bfloat16` prompts across all 71 active `Myeloid` + `CD4+ T` conditions testing matched `Tahoe` and `SciPlex` `mean_delta_global` baselines, true out-of-fold empirical `OP3` `mean_delta_global`, `10 µM` concentration prompts, and `Source:` stripped of `MT-*`/`RP[SL]*` genes, plus pre-decoding output masking. None rescues transfer (`-0.215` to `+0.051` uncentered; `-0.047` to `+0.027` drug-specific).
+6. **Cut the orphaned Conformal Prediction section completely.**
 
 ---
 
-## 2. Main Quantitative Results (`bfloat16`, `3× T=0.7` Rollouts)
+## 1. Calibration Scaling & Matched-Budget Primary Comparison
 
-### A. High-Signal Primary Human Blood (`Myeloid` + `CD4+ T` cells, Active Q4 Drugs)
+![Figure 1: Calibration Scaling and Empirical Donor Reproducibility](../paper/figures/fig1_scaling_and_ceiling.png)
 
-| Method (`k = 64` random PBMC anchors, or zero-shot) | Pearson $r$ (All 3,000 Genes) | Pearson $r$ (Top-50 DEGs) | % of Human Donor Ceiling (Top-50) |
-| :--- | :---: | :---: | :---: |
-| **Human Donor Noise Ceiling (2 donors → 3rd donor)** | **0.387** | **0.510** | **100%** |
-| **`Tanimoto k-NN` (Morgan FP, 64 anchors)** | **0.271** | **0.350** | **69%** |
-| **`Morgan Ridge` (Morgan FP, 64 anchors)** | **0.249** | **0.347** | **68%** |
-| `CellGemma` + Retrained `ExpressionDecoder` (64 anchors) | 0.014 | 0.061 | 12% |
-| `CellGemma` + Cross-Tissue Subspace (64 anchors) | 0.009 | 0.026 | 5% |
-| `CellGemma` Official `Parse` Decoder (zero-shot) | -0.009 | 0.007 | 1% |
-| `CellGemma` 2-Step Logit Prior (zero-shot) | 0.006 | 0.007 | 1% |
-| `CellGemma` Official `Tahoe` Decoder (zero-shot) | **-0.059** | **-0.162** | **Negative (inverted)** |
+### Table 1: Matched-Budget ($k = 64$ Random Primary-Cell Anchors) Comparison
+*Metrics are aggregated per unique compound first ($n = 52$ unique active compounds in `Myeloid`/`CD4+ T`; $n = 146$ overall) so paired $t$-tests have zero pseudoreplication across cell types.*
 
-### B. Overall Across All 6 Cell Types (`k = 64`, paired compound-level $t$-test vs. `Tanimoto k-NN`, $n = 146$)
+| Method ($k = 64$ anchors or zero-shot) | All 3,000 $r$ | Top-50 DEG $r$ | % of Donor Ceiling | $\Delta r$ vs. `k-NN` | Paired $t$-test $p$ | $p_{\text{Holm}}$ (96 tests) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **A. High-Signal Slice (`Myeloid` + `CD4+ T`, Active Q4; Donor Ceiling = `0.510`, $n = 52$)** | | | | | | |
+| **`Morgan Ridge` ($k = 64$)** | 0.250 | **0.351** | **69%** | +0.004 | `0.8337` | — |
+| **`Tanimoto k-NN` ($k = 64$, Primary Ref.)** | **0.266** | **0.347** | **68%** | — | — | — |
+| `CellGemma + Retrained Decoder` ($k = 64$)* | 0.017 | 0.074 | 14% | -0.274 | **`2.19e-4`** | **Primary Test** |
+| `CellGemma L1000 Decoder` (Model-Centered) | 0.034 | 0.068 | 13% | -0.279 | `1.40e-5` | — |
+| `CellGemma SciPlex Decoder` (Model-Centered) | 0.023 | 0.039 | 8% | -0.308 | `3.10e-6` | — |
+| `CellGemma Parse Decoder` (Zero-Shot) | -0.000 | 0.039 | 8% | -0.309 | `2.53e-3` | — |
+| `CellGemma Tahoe Decoder` (Model-Centered) | 0.027 | 0.038 | 7% | -0.309 | `2.45e-6` | — |
+| `CellGemma EmeraldBay Decoder` (Model-Centered) | 0.017 | 0.025 | 5% | -0.323 | `4.00e-6` | — |
+| `CellGemma 2-Step Logit Prior` (Zero-Shot) | 0.004 | 0.003 | 1% | -0.344 | `2.05e-6` | — |
+| `CellGemma Tahoe Decoder` (Zero-Shot) | -0.057 | -0.151 | Inverted | -0.498 | `5.31e-5` | — |
+| `CellGemma SciPlex Decoder` (Zero-Shot) | -0.065 | -0.165 | Inverted | -0.512 | `3.88e-5` | — |
+| **B. Pooled Across All 6 PBMC Lineages (Donor Ceiling = `0.370`, $n = 146$)** | | | | | | |
+| **`Tanimoto k-NN` ($k = 64$, Primary Ref.)** | **0.084** | **0.131** | **36%** | — | — | — |
+| `Morgan Ridge` ($k = 64$) | 0.071 | 0.123 | 33% | -0.008 | `0.4355` | `1.0000` |
+| `CellGemma Parse Decoder` (Zero-Shot) | 0.028 | 0.029 | 8% | -0.103 | `0.0125` | `0.5625` |
+| `CellGemma Tahoe Decoder` (Zero-Shot) | 0.049 | 0.028 | 7% | -0.105 | `0.0317` | `1.0000` |
+| `CellGemma + Cross-Tissue Subspace` ($k = 64$) | 0.009 | 0.027 | 7% | -0.105 | `1.00e-4` | `0.0063` |
+| `CellGemma + Retrained Decoder` ($k = 64$)* | 0.001 | 0.016 | 4% | -0.116 | **`1.30e-5`** | **`< 0.001`** |
+| `CellGemma 2-Step Logit Prior` (Zero-Shot) | 0.000 | 0.011 | 3% | -0.120 | `< 1e-5` | **`< 0.001`** |
 
-| Method | Pearson $r$ (All) | Pearson $r$ (Top-50) | Diff vs. `Tanimoto k-NN` (Top-50) | Paired $p$-value |
-| :--- | :---: | :---: | :---: | :---: |
-| **`Tanimoto k-NN`** | **0.084** | **0.131** | — | — |
-| `Morgan Ridge` | 0.071 | 0.123 | -0.008 | `0.4355` (n.s.) |
-| `CellGemma` Official `Parse` Decoder | 0.028 | 0.029 | -0.103 | `0.0125` |
-| `CellGemma` Official `Tahoe` Decoder | 0.049 | 0.028 | -0.105 | `0.0317` |
-| `CellGemma` Cross-Tissue Subspace | 0.009 | 0.027 | -0.105 | `0.0001` |
-| `CellGemma` Retrained `ExpressionDecoder` | 0.001 | 0.016 | -0.116 | `< 0.0001` |
-| `CellGemma` 2-Step Logit Prior | 0.000 | 0.011 | -0.120 | `< 0.0001` |
-
-### C. Small-Budget Experimental Design (`k = 16` Anchor Drugs, Active `Myeloid` + `CD4+ T`)
-
-- Selecting 16 **chemically diverse** anchor drugs (`active_chem_only`) more than **doubles** `Tanimoto k-NN` top-50 accuracy compared to random selection (`0.076` → **`0.185`**).
-- Adding `CellGemma` priors into anchor selection (`active_chem_bio`) slightly **degrades** performance (`0.185` → `0.169`).
-- Only at an extreme low-data regime (`k = 8` random drugs, where chemistry has almost no structural neighbors) did retrained `CellGemma` (`0.070`) edge out `Tanimoto k-NN` (`-0.013`).
+*\*Pre-specified primary test: 95% bootstrap CI on $\Delta r$ is `[0.139, 0.408]` (Wilcoxon $p = 4.24 \times 10^{-4}$) on the high-signal active slice, and `[0.067, 0.166]` (Wilcoxon $p = 5.64 \times 10^{-5}$) across all 146 compounds. (Note: row-averaged active-slice means are `0.350` vs. `0.061`; compound-grouped paired means are `0.347` vs. `0.074` because 22 drugs are active in both `Myeloid` and `CD4+ T`.)*
 
 ---
 
-## 3. Gene-Level Biological Inspection (Primary Human `Myeloid` Cells)
+## 2. Mechanistic Variance Decomposition & All-Decoder Check
 
-Comparing the top real differentially expressed genes in `OP3` against the actual tokens generated by unquantized `bfloat16` `CellGemma-E4B` (`Rollout #1`):
+![Figure 2: Variance Decomposition](../paper/figures/fig2_variance_decomposition.png)
 
-| Drug (Class) | Real `OP3` Primary `Myeloid` Top-8 DEGs | `CellGemma-E4B` (`bfloat16`) Predicted Top Tokens | Biological Diagnosis |
+![Figure 3: Pretrained Decoders and 20-Seed Anchor Stability](../paper/figures/fig3_active_design_and_decoders.png)
+
+---
+
+## 3. Input-Prompt, Mean-Global Baseline, Dose, and Housekeeping-Masking Ablations
+
+![Figure 4: Input Prompt and Housekeeping Masking Ablations](../paper/figures/fig4_prompt_and_masking_ablations.png)
+
+### Table 2: Six Input-Prompt / Preprocessing Configurations (`bfloat16`, `71` Active `Myeloid` + `CD4+ T` Conditions)
+*(Note: `CellGemma` does not take a text cell-type name; it conditions strictly on the ranked `Source:` control transcriptome and `Mean Global prediction:`.)*
+
+| Prompt / Input Configuration | 2-Step Logit (Top-50) | Matched Decoder Uncentered (Top-50) | Drug-Specific Signal (Model-Centered Top-50) | Top-20 Emitted `MT-*` (%) | Top-20 Emitted Ribosomal (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`baseline_parse_1uM`** (`Parse` MeanGlobal, 1 µM) | +0.009 | +0.017 | +0.027 | 16.1% | 7.6% |
+| **`tahoe_matched`** (`Tahoe` MeanGlobal + `Tahoe` Dec, 1 µM) | +0.014 | **-0.186** | +0.008 | 17.2% | 9.8% |
+| **`sciplex_matched`** (`SciPlex` MeanGlobal + `SciPlex` Dec, 1 µM) | +0.012 | **-0.215** | -0.006 | 16.6% | 8.8% |
+| **`op3_fold_mean_global`** (Out-of-fold empirical `OP3` MeanGlobal) | +0.005 | +0.051 | +0.014 | 17.1% | 9.6% |
+| **`clean_source_no_mt_rp`** (`MT-*`/`RP*` stripped from `Source:`) | +0.009 | +0.041 | **-0.047** | **0.4%** | **1.5%** |
+| **`high_dose_10uM`** (`Concentration: 10 uM` + `Tahoe` Dec) | +0.023 | **-0.184** | +0.013 | 12.9% | 10.2% |
+
+### Table 3: Pre-Decoding & Pre-Scoring Housekeeping Masking (`Myeloid` Case Studies)
+*Stripping all `MT-*` and `RP[SL]*` tokens before rank-curve decoding and scoring leaves `Retrained Decoder` at `0.055` (`Centered Tahoe`: `0.038`) vs. `0.344` for `Tanimoto k-NN`, and leaves the acute cytokine hallucination on `Belinostat` intact:*
+
+| Drug (Class) | Real `OP3` Primary `Myeloid` Top DEGs (Non-HK) | `CellGemma` Raw `bfloat16` Top Tokens | `CellGemma` After `MT-*`/`RP*` Mask |
 | :--- | :--- | :--- | :--- |
-| **Belinostat** (HDACi) | `-ATF5`, `-LST1`, `-CXCL10`, `-C1QA`, `-IFI27`, `-IFITM3`, `+CYP1B1`, `-ISG15` | `+IL1B`, `-LYZ`, `+CXCL8`, `-TMSB10`, `+CXCL1`, `-MT-CO3`, `+CXCL3`, `-MT-ATP6`, `+CXCL2`, `-MT-ND2`, `+CXCL5`... | **Context hallucination + MT spam:** Real HDACi suppresses interferon/complement genes; model hallucinates an acute pro-inflammatory cytokine burst (`IL1B`, `CXCL1/2/3/5/8`) plus mitochondrial genes. |
-| **Vorinostat** (HDACi) | `-FBP1`, `-FCN1`, `-LST1`, `-MRC1`, `-FCER1G`, `-ATF5`, `-IGSF6`, `-IFI27` | `+HLA-DRB5`, `-MT-CO3`, `+CHI3L1`, `-MT-CYB`, `+MMP9`, `-MT-ND3`, `+CTSL`, `-MT-ND2`, `+C1QB`, `-MT-ATP6`, `+C1QA`... | **Sign inversion + housekeeping spam:** Predicts `+C1QA`/`+C1QB` up (opposite to HDACi suppression) and floods down-regulated ranks with mitochondrial (`MT-*`) and ribosomal (`RPL*`/`RPS*`) genes. |
-| **Dabrafenib** (BRAFi) | `-APOC1`, `+CCL2`, `+VAMP5`, `+GBP5`, `-CCL3`, `+CXCL10`, `-OLR1`, `-CCL4` | `+IFI30`, `-C15ORF48`, `+GAS7`, `-TXN`, `+ARHGAP10`, `-FTH1`, `+UBASH3B`, `-MT-ND3`, `+CHD9`, `-S100A11`... | **Missed paracrine immune cascade:** Misses the primary myeloid chemokine/interferon shift (`CCL2`, `GBP5`, `CXCL10`, `CCL3/4`). |
-| **Trametinib** (MEKi) | `+APOBEC3A`, `+IFIT2`, `-SPP1`, `-CCL2`, `+CXCL11`, `+CXCL10`, `+ISG15`, `+TNFSF10` | `+IFI30`, `-MT-ATP6`, `+PDE4B`, `-MT-ND3`, `+IFITM3`, `-C15ORF48`, `+MPP1`, `-MT-CYB`, `+SERPING1`, `-MT-CO3`, `+APOL3`, `-MT-ND1`, `-MRC1`, `+IFI27`, `+APOBEC3A`... | **Partial signal drowned by MT spam:** Correctly recovers `+APOBEC3A`, `+IFITM3`, `+IFI27`, `-MRC1` (proving the model is functional), but interleaves `-MT-*` transcripts in nearly every second position. |
-
----
-
-## 4. Specific Questions for Scientific Feedback
-
-1. **Biological plausibility of the failure mode:** Does the diagnosis — *(a) `Tahoe`/`L1000` monoculture cancer lines lacking multicellular PBMC paracrine/interferon signaling, (b) `Parse-10M` cytokine-PBMC training causing cytokine-storm hallucinations when prompted with primary immune cells, and (c) mitochondrial gene spam* — match what you'd expect biologically, or is there another confounder we should check (e.g., dose/timepoint mismatch: `OP3` is 24h at ~1 µM vs. `Tahoe` 24h / `L1000` 6h–24h)?
-2. **Prompting / biological context fairness:** In `OP3`, cells are bulk PBMCs treated together and then scRNA-seq clustered into `Myeloid`, `CD4+ T`, etc. Could we give `CellGemma` a fairer shot by testing alternative cell-type descriptors (e.g., `"CD14+ monocytes"` vs. `"Myeloid cells"`) or filtering out `MT-*` / `RP[SL]*` genes post-hoc before scoring? *(Note: even if we mask `MT-*` genes, `Belinostat` still predicts `+IL1B/+CXCL8/+CXCL1/2/3/5` instead of `-CXCL10/-IFI27/-ISG15`.)*
-3. **Second primary-tissue validation dataset:** To make this bulletproof for a NeurIPS Datasets & Benchmarks / bioRxiv paper, what is the best second primary human perturbation dataset (e.g., primary hepatocytes, iPSC-derived neurons/cardiomyocytes, or another PBMC drug screen) to test whether this cancer-line → primary-tissue collapse generalizes beyond `OP3`?
-4. **Where does the real value lie?** Our active-design result (`k = 16` chemically diverse anchors → 2.4× accuracy jump; `k = 64` → 69% of donor ceiling) suggests that **small, well-designed primary-cell anchor screens** beat zero-shot virtual cell models by a wide margin. From a drug discovery standpoint, is that framing useful for assay planning / lead optimization?
+| **Belinostat** (HDACi) | `-ATF5 -LST1 -CXCL10 -C1QA -IFI27 -IFITM3 +CYP1B1 -ISG15` | `+IL1B -LYZ +CXCL8 -TMSB10 +CXCL1 -MT-CO3 +CXCL3 -MT-ATP6 +CXCL2 -MT-ND2` | `+IL1B -LYZ +CXCL8 -TMSB10 +CXCL1 +CXCL3 +CXCL2 +CXCL5 +IL1RN +TFPI2` |
+| **Vorinostat** (HDACi) | `-FBP1 -FCN1 -LST1 -MRC1 -FCER1G -ATF5 -IGSF6 -IFI27` | `+HLA-DRB5 -MT-CO3 +CHI3L1 -MT-CYB +MMP9 -MT-ND3 +CTSL -MT-ND2 +C1QB -MT-ATP6` | `+HLA-DRB5 +CHI3L1 +MMP9 +CTSL +C1QB +C1QA -LYZ +LGMN +MS4A7 +IFI30` |
+| **Dabrafenib** (BRAFi) | `-APOC1 +CCL2 +VAMP5 +GBP5 -CCL3 +CXCL10 -OLR1 -CCL4` | `+IFI30 -C15ORF48 +GAS7 -TXN +ARHGAP10 -FTH1 +UBASH3B -MT-ND3 +CHD9 -S100A11` | `+IFI30 -C15ORF48 +GAS7 -TXN +ARHGAP10 -FTH1 +UBASH3B +CHD9 -S100A11 +CMKLR1` |
+| **Trametinib** (MEKi) | `+APOBEC3A +IFIT2 -SPP1 -CCL2 +CXCL11 +CXCL10 +ISG15 +TNFSF10` | `+IFI30 -MT-ATP6 +PDE4B -MT-ND3 +IFITM3 -C15ORF48 +MPP1 -MT-CYB +SERPING1 -MT-CO3` | `+IFI30 +PDE4B +IFITM3 -C15ORF48 +MPP1 +SERPING1 +APOL3 +CSF2RB -MRC1 +CD68` |
