@@ -1,0 +1,242 @@
+[
+  [
+    "Belinostat",
+    "[('Belinostat', 0.05, 'uM')]"
+  ],
+  [
+    "Belinostat",
+    "[('Belinostat', 0.5, 'uM')]"
+  ],
+  [
+    "Belinostat",
+    "[('Belinostat', 5.0, 'uM')]"
+  ],
+  [
+    "Cabozantinib",
+    "[('Cabozantinib (S-malate)', 0.05, 'uM')]"
+  ],
+  [
+    "Cabozantinib",
+    "[('Cabozantinib (S-malate)', 0.5, 'uM')]"
+  ],
+  [
+    "Cabozantinib",
+    "[('Cabozantinib (S-malate)', 5.0, 'uM')]"
+  ],
+  [
+    "Clotrimazole",
+    "[('Clotrimazole', 0.05, 'uM')]"
+  ],
+  [
+    "Clotrimazole",
+    "[('Clotrimazole', 0.5, 'uM')]"
+  ],
+  [
+    "Clotrimazole",
+    "[('Clotrimazole', 5.0, 'uM')]"
+  ],
+  [
+    "Crizotinib",
+    "[('Crizotinib (hydrochloride)', 0.05, 'uM')]"
+  ],
+  [
+    "Crizotinib",
+    "[('Crizotinib (hydrochloride)', 0.5, 'uM')]"
+  ],
+  [
+    "Crizotinib",
+    "[('Crizotinib (hydrochloride)', 5.0, 'uM')]"
+  ],
+  [
+    "Dabrafenib",
+    "[('Dabrafenib', 0.05, 'uM')]"
+  ],
+  [
+    "Dabrafenib",
+    "[('Dabrafenib', 0.5, 'uM')]"
+  ],
+  [
+    "Dabrafenib",
+    "[('Dabrafenib', 5.0, 'uM')]"
+  ],
+  [
+    "Decitabine",
+    "[('Decitabine', 0.05, 'uM')]"
+  ],
+  [
+    "Decitabine",
+    "[('Decitabine', 0.5, 'uM')]"
+  ],
+  [
+    "Decitabine",
+    "[('Decitabine', 5.0, 'uM')]"
+  ],
+  [
+    "Doxorubicin",
+    "[('Doxorubicin (hydrochloride)', 0.05, 'uM')]"
+  ],
+  [
+    "Doxorubicin",
+    "[('Doxorubicin (hydrochloride)', 0.5, 'uM')]"
+  ],
+  [
+    "Doxorubicin",
+    "[('Doxorubicin (hydrochloride)', 5.0, 'uM')]"
+  ],
+  [
+    "Flutamide",
+    "[('Flutamide', 0.05, 'uM')]"
+  ],
+  [
+    "Flutamide",
+    "[('Flutamide', 0.5, 'uM')]"
+  ],
+  [
+    "Flutamide",
+    "[('Flutamide', 5.0, 'uM')]"
+  ],
+  [
+    "HYDROXYUREA",
+    "[('Hydroxyurea', 0.05, 'uM')]"
+  ],
+  [
+    "HYDROXYUREA",
+    "[('Hydroxyurea', 0.5, 'uM')]"
+  ],
+  [
+    "HYDROXYUREA",
+    "[('Hydroxyurea', 5.0, 'uM')]"
+  ],
+  [
+    "LY2090314",
+    "[('LY2090314', 0.05, 'uM')]"
+  ],
+  [
+    "LY2090314",
+    "[('LY2090314', 0.5, 'uM')]"
+  ],
+  [
+    "LY2090314",
+    "[('LY2090314', 5.0, 'uM')]"
+  ],
+  [
+    "Lapatinib",
+    "[('Lapatinib ditosylate', 0.05, 'uM')]"
+  ],
+  [
+    "Lapatinib",
+    "[('Lapatinib ditosylate', 0.5, 'uM')]"
+  ],
+  [
+    "Lapatinib",
+    "[('Lapatinib ditosylate', 5.0, 'uM')]"
+  ],
+  [
+    "Methotrexate",
+    "[('Methotrexate', 0.05, 'uM')]"
+  ],
+  [
+    "Methotrexate",
+    "[('Methotrexate', 0.5, 'uM')]"
+  ],
+  [
+    "Methotrexate",
+    "[('Methotrexate', 5.0, 'uM')]"
+  ],
+  [
+    "Penfluridol",
+    "[('Penfluridol', 0.05, 'uM')]"
+  ],
+  [
+    "Penfluridol",
+    "[('Penfluridol', 0.5, 'uM')]"
+  ],
+  [
+    "Penfluridol",
+    "[('Penfluridol', 5.0, 'uM')]"
+  ],
+  [
+    "Sunitinib",
+    "[('Sunitinib', 0.05, 'uM')]"
+  ],
+  [
+    "Sunitinib",
+    "[('Sunitinib', 0.5, 'uM')]"
+  ],
+  [
+    "Sunitinib",
+    "[('Sunitinib', 5.0, 'uM')]"
+  ],
+  [
+    "Topotecan",
+    "[('Topotecan (hydrochloride)', 0.05, 'uM')]"
+  ],
+  [
+    "Topotecan",
+    "[('Topotecan (hydrochloride)', 0.5, 'uM')]"
+  ],
+  [
+    "Topotecan",
+    "[('Topotecan (hydrochloride)', 5.0, 'uM')]"
+  ],
+  [
+    "Trametinib",
+    "[('Trametinib (DMSO_TF solvate)', 0.05, 'uM')]"
+  ],
+  [
+    "Trametinib",
+    "[('Trametinib (DMSO_TF solvate)', 0.5, 'uM')]"
+  ],
+  [
+    "Trametinib",
+    "[('Trametinib (DMSO_TF solvate)', 5.0, 'uM')]"
+  ],
+  [
+    "Trametinib",
+    "[('Trametinib', 0.05, 'uM')]"
+  ],
+  [
+    "Trametinib",
+    "[('Trametinib', 0.5, 'uM')]"
+  ],
+  [
+    "Trametinib",
+    "[('Trametinib', 5.0, 'uM')]"
+  ],
+  [
+    "Vandetanib",
+    "[('Vandetanib', 0.05, 'uM')]"
+  ],
+  [
+    "Vandetanib",
+    "[('Vandetanib', 0.5, 'uM')]"
+  ],
+  [
+    "Vandetanib",
+    "[('Vandetanib', 5.0, 'uM')]"
+  ],
+  [
+    "Crizotinib",
+    "[('crizotinib', 0.05, 'uM')]"
+  ],
+  [
+    "Crizotinib",
+    "[('crizotinib', 0.5, 'uM')]"
+  ],
+  [
+    "Crizotinib",
+    "[('crizotinib', 5.0, 'uM')]"
+  ],
+  [
+    "Palbociclib",
+    "[('palbociclib', 0.05, 'uM')]"
+  ],
+  [
+    "Palbociclib",
+    "[('palbociclib', 0.5, 'uM')]"
+  ],
+  [
+    "Palbociclib",
+    "[('palbociclib', 5.0, 'uM')]"
+  ]
+]
