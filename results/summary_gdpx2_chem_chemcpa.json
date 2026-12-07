@@ -1,0 +1,50 @@
+{
+  "by_k": [
+    {
+      "k_anchors": 8,
+      "tanimoto_knn_top50": 0.0495,
+      "morgan_ridge_top50": 0.0932,
+      "chemcpa_top50": 0.1406
+    },
+    {
+      "k_anchors": 16,
+      "tanimoto_knn_top50": 0.0694,
+      "morgan_ridge_top50": 0.0698,
+      "chemcpa_top50": 0.1834
+    },
+    {
+      "k_anchors": 32,
+      "tanimoto_knn_top50": 0.169,
+      "morgan_ridge_top50": 0.1912,
+      "chemcpa_top50": 0.2351
+    },
+    {
+      "k_anchors": 64,
+      "tanimoto_knn_top50": 0.2397,
+      "morgan_ridge_top50": 0.1955,
+      "chemcpa_top50": 0.2461
+    }
+  ],
+  "paired_k64_knn_vs_chemcpa": {
+    "n_independent_compounds": 82,
+    "mean_a": 0.2397,
+    "mean_b": 0.2461,
+    "mean_diff": -0.0064,
+    "ci95_low": -0.0877,
+    "ci95_high": 0.0747,
+    "paired_t_stat": -0.1535,
+    "paired_t_pvalue": 0.8783703771867155,
+    "wilcoxon_pvalue": 0.6994855790133747
+  },
+  "paired_k64_ridge_vs_chemcpa": {
+    "n_independent_compounds": 82,
+    "mean_a": 0.1955,
+    "mean_b": 0.2461,
+    "mean_diff": -0.0507,
+    "ci95_low": -0.1596,
+    "ci95_high": 0.0553,
+    "paired_t_stat": -0.9275,
+    "paired_t_pvalue": 0.35640661179212557,
+    "wilcoxon_pvalue": 0.6521797985566444
+  }
+}

@@ -1,0 +1,530 @@
+{
+  "gdpx2_cellgemma": {
+    "n_conditions": 328,
+    "n_unique_compounds": 82,
+    "top20_mt_pct": 2.04,
+    "top20_rp_pct": 12.18,
+    "decoders": {
+      "tahoe": {
+        "zeroshot_top50_row": -0.0026,
+        "zeroshot_top50_comp": -0.0026,
+        "resid_only_top50_row": 0.0024,
+        "resid_only_top50_comp": 0.0024,
+        "model_centered_top50_row": -0.001,
+        "model_centered_top50_comp": -0.001,
+        "model_centered_all3k_comp": 0.0016,
+        "by_cell_type": {
+          "human_aortic_smooth_muscle_cells": {
+            "zs": -0.0237,
+            "ro": -0.0144,
+            "mc": -0.0147
+          },
+          "human_dermal_fibroblast": {
+            "zs": -0.0008,
+            "ro": 0.0062,
+            "mc": -0.0194
+          },
+          "human_epithelial_melanocytes": {
+            "zs": 0.0078,
+            "ro": 0.0072,
+            "mc": 0.003
+          },
+          "human_skeletal_muscle_myoblasts": {
+            "zs": 0.0061,
+            "ro": 0.0106,
+            "mc": 0.027
+          }
+        }
+      },
+      "sciplex": {
+        "zeroshot_top50_row": 0.0047,
+        "zeroshot_top50_comp": 0.0047,
+        "resid_only_top50_row": 0.0024,
+        "resid_only_top50_comp": 0.0024,
+        "model_centered_top50_row": -0.001,
+        "model_centered_top50_comp": -0.001,
+        "model_centered_all3k_comp": 0.0016,
+        "by_cell_type": {
+          "human_aortic_smooth_muscle_cells": {
+            "zs": -0.0215,
+            "ro": -0.0144,
+            "mc": -0.0147
+          },
+          "human_dermal_fibroblast": {
+            "zs": 0.0241,
+            "ro": 0.0062,
+            "mc": -0.0194
+          },
+          "human_epithelial_melanocytes": {
+            "zs": 0.0064,
+            "ro": 0.0072,
+            "mc": 0.003
+          },
+          "human_skeletal_muscle_myoblasts": {
+            "zs": 0.0098,
+            "ro": 0.0106,
+            "mc": 0.027
+          }
+        }
+      },
+      "emeraldbay": {
+        "zeroshot_top50_row": 0.003,
+        "zeroshot_top50_comp": 0.003,
+        "resid_only_top50_row": 0.0024,
+        "resid_only_top50_comp": 0.0024,
+        "model_centered_top50_row": -0.001,
+        "model_centered_top50_comp": -0.001,
+        "model_centered_all3k_comp": 0.0016,
+        "by_cell_type": {
+          "human_aortic_smooth_muscle_cells": {
+            "zs": -0.0154,
+            "ro": -0.0144,
+            "mc": -0.0147
+          },
+          "human_dermal_fibroblast": {
+            "zs": 0.0089,
+            "ro": 0.0062,
+            "mc": -0.0194
+          },
+          "human_epithelial_melanocytes": {
+            "zs": 0.0046,
+            "ro": 0.0072,
+            "mc": 0.003
+          },
+          "human_skeletal_muscle_myoblasts": {
+            "zs": 0.014,
+            "ro": 0.0106,
+            "mc": 0.027
+          }
+        }
+      },
+      "l1000": {
+        "zeroshot_top50_row": 0.0581,
+        "zeroshot_top50_comp": 0.0581,
+        "resid_only_top50_row": 0.0024,
+        "resid_only_top50_comp": 0.0024,
+        "model_centered_top50_row": -0.001,
+        "model_centered_top50_comp": -0.001,
+        "model_centered_all3k_comp": 0.0016,
+        "by_cell_type": {
+          "human_aortic_smooth_muscle_cells": {
+            "zs": 0.0791,
+            "ro": -0.0144,
+            "mc": -0.0147
+          },
+          "human_dermal_fibroblast": {
+            "zs": 0.0943,
+            "ro": 0.0062,
+            "mc": -0.0194
+          },
+          "human_epithelial_melanocytes": {
+            "zs": -0.0034,
+            "ro": 0.0072,
+            "mc": 0.003
+          },
+          "human_skeletal_muscle_myoblasts": {
+            "zs": 0.0625,
+            "ro": 0.0106,
+            "mc": 0.027
+          }
+        }
+      },
+      "parse": {
+        "zeroshot_top50_row": -0.0031,
+        "zeroshot_top50_comp": -0.0031,
+        "resid_only_top50_row": 0.0024,
+        "resid_only_top50_comp": 0.0024,
+        "model_centered_top50_row": -0.001,
+        "model_centered_top50_comp": -0.001,
+        "model_centered_all3k_comp": 0.0016,
+        "by_cell_type": {
+          "human_aortic_smooth_muscle_cells": {
+            "zs": -0.0145,
+            "ro": -0.0144,
+            "mc": -0.0147
+          },
+          "human_dermal_fibroblast": {
+            "zs": -0.0291,
+            "ro": 0.0062,
+            "mc": -0.0194
+          },
+          "human_epithelial_melanocytes": {
+            "zs": 0.0151,
+            "ro": 0.0072,
+            "mc": 0.003
+          },
+          "human_skeletal_muscle_myoblasts": {
+            "zs": 0.0161,
+            "ro": 0.0106,
+            "mc": 0.027
+          }
+        }
+      }
+    },
+    "tahoe_overlap_subset": {},
+    "retrained_decoder_k64": {
+      "k_anchors": 64,
+      "retrained_decoder_top50_comp": 0.0284,
+      "n_compounds": 82
+    },
+    "variance_decomposition_by_ct": {
+      "human_aortic_smooth_muscle_cells": {
+        "n_compounds": 82,
+        "shared_energy_fraction": 0.3409,
+        "shared_vs_true_mean_corr": 0.2717,
+        "drug_specific_residual_all": -0.004,
+        "drug_specific_residual_top50": -0.0147,
+        "stage1_resid_shared_energy_fraction": 0.2839
+      },
+      "human_dermal_fibroblast": {
+        "n_compounds": 82,
+        "shared_energy_fraction": 0.186,
+        "shared_vs_true_mean_corr": 0.0795,
+        "drug_specific_residual_all": 0.0017,
+        "drug_specific_residual_top50": -0.0194,
+        "stage1_resid_shared_energy_fraction": 0.101
+      },
+      "human_epithelial_melanocytes": {
+        "n_compounds": 82,
+        "shared_energy_fraction": 0.4326,
+        "shared_vs_true_mean_corr": 0.1646,
+        "drug_specific_residual_all": -0.0046,
+        "drug_specific_residual_top50": 0.003,
+        "stage1_resid_shared_energy_fraction": 0.4083
+      },
+      "human_skeletal_muscle_myoblasts": {
+        "n_compounds": 82,
+        "shared_energy_fraction": 0.2762,
+        "shared_vs_true_mean_corr": 0.1661,
+        "drug_specific_residual_all": 0.0132,
+        "drug_specific_residual_top50": 0.027,
+        "stage1_resid_shared_energy_fraction": 0.1972
+      }
+    }
+  },
+  "gdpx1_a549_cellgemma": {
+    "n_conditions": 144,
+    "n_unique_compounds": 144,
+    "top20_mt_pct": 1.3,
+    "top20_rp_pct": 5.63,
+    "decoders": {
+      "tahoe": {
+        "zeroshot_top50_row": -0.0067,
+        "zeroshot_top50_comp": -0.0067,
+        "resid_only_top50_row": 0.0193,
+        "resid_only_top50_comp": 0.0193,
+        "model_centered_top50_row": -0.0179,
+        "model_centered_top50_comp": -0.0179,
+        "model_centered_all3k_comp": -0.0041,
+        "by_cell_type": {
+          "A549": {
+            "zs": -0.0067,
+            "ro": 0.0193,
+            "mc": -0.0179
+          }
+        }
+      },
+      "sciplex": {
+        "zeroshot_top50_row": 0.0064,
+        "zeroshot_top50_comp": 0.0064,
+        "resid_only_top50_row": 0.0193,
+        "resid_only_top50_comp": 0.0193,
+        "model_centered_top50_row": -0.0179,
+        "model_centered_top50_comp": -0.0179,
+        "model_centered_all3k_comp": -0.0041,
+        "by_cell_type": {
+          "A549": {
+            "zs": 0.0064,
+            "ro": 0.0193,
+            "mc": -0.0179
+          }
+        }
+      },
+      "emeraldbay": {
+        "zeroshot_top50_row": 0.0433,
+        "zeroshot_top50_comp": 0.0433,
+        "resid_only_top50_row": 0.0193,
+        "resid_only_top50_comp": 0.0193,
+        "model_centered_top50_row": -0.0179,
+        "model_centered_top50_comp": -0.0179,
+        "model_centered_all3k_comp": -0.0041,
+        "by_cell_type": {
+          "A549": {
+            "zs": 0.0433,
+            "ro": 0.0193,
+            "mc": -0.0179
+          }
+        }
+      },
+      "l1000": {
+        "zeroshot_top50_row": 0.0288,
+        "zeroshot_top50_comp": 0.0288,
+        "resid_only_top50_row": 0.0193,
+        "resid_only_top50_comp": 0.0193,
+        "model_centered_top50_row": -0.0179,
+        "model_centered_top50_comp": -0.0179,
+        "model_centered_all3k_comp": -0.0041,
+        "by_cell_type": {
+          "A549": {
+            "zs": 0.0288,
+            "ro": 0.0193,
+            "mc": -0.0179
+          }
+        }
+      },
+      "parse": {
+        "zeroshot_top50_row": -0.0078,
+        "zeroshot_top50_comp": -0.0078,
+        "resid_only_top50_row": 0.0193,
+        "resid_only_top50_comp": 0.0193,
+        "model_centered_top50_row": -0.0179,
+        "model_centered_top50_comp": -0.0179,
+        "model_centered_all3k_comp": -0.0041,
+        "by_cell_type": {
+          "A549": {
+            "zs": -0.0078,
+            "ro": 0.0193,
+            "mc": -0.0179
+          }
+        }
+      }
+    },
+    "tahoe_overlap_subset": {
+      "n_tahoe_overlap_drugs": 37,
+      "resid_only_top50": -0.002,
+      "model_centered_top50": -0.0249,
+      "model_centered_all3k": -0.0028
+    },
+    "retrained_decoder_k64": {},
+    "variance_decomposition_by_ct": {
+      "A549": {
+        "n_compounds": 144,
+        "shared_energy_fraction": 0.2374,
+        "shared_vs_true_mean_corr": 0.0515,
+        "drug_specific_residual_all": -0.0041,
+        "drug_specific_residual_top50": -0.0179,
+        "stage1_resid_shared_energy_fraction": 0.1659
+      }
+    }
+  },
+  "gdpx2_arc_state": {
+    "n_overlap_drugs": 11,
+    "overlap_drugs": [
+      "Alpelisib",
+      "Auranofin",
+      "Bortezomib",
+      "Budesonide",
+      "Dabrafenib",
+      "Dexamethasone",
+      "Everolimus",
+      "Furosemide",
+      "Panobinostat",
+      "Tranilast",
+      "Triamcinolone"
+    ],
+    "x_state_replicate_ceiling": {
+      "human_aortic_smooth_muscle_cells": {
+        "n_drugs": 11,
+        "x_state_lodo_all": 0.769,
+        "x_state_lodo_top50": 0.9306
+      },
+      "human_dermal_fibroblast": {
+        "n_drugs": 11,
+        "x_state_lodo_all": 0.6736,
+        "x_state_lodo_top50": 0.8714
+      },
+      "human_epithelial_melanocytes": {
+        "n_drugs": 11,
+        "x_state_lodo_all": 0.6624,
+        "x_state_lodo_top50": 0.878
+      },
+      "human_skeletal_muscle_myoblasts": {
+        "n_drugs": 11,
+        "x_state_lodo_all": 0.6595,
+        "x_state_lodo_top50": 0.8634
+      }
+    },
+    "st_se_tahoe_by_dose": [
+      {
+        "cell_type": "human_aortic_smooth_muscle_cells",
+        "dose_uM": 0.05,
+        "n_drugs": 11,
+        "uncentered_all": -0.0057,
+        "centered_all": -0.007,
+        "centered_top50": -0.0463
+      },
+      {
+        "cell_type": "human_aortic_smooth_muscle_cells",
+        "dose_uM": 0.5,
+        "n_drugs": 11,
+        "uncentered_all": 0.0143,
+        "centered_all": 0.0225,
+        "centered_top50": 0.0116
+      },
+      {
+        "cell_type": "human_aortic_smooth_muscle_cells",
+        "dose_uM": 5.0,
+        "n_drugs": 11,
+        "uncentered_all": 0.0059,
+        "centered_all": 0.0068,
+        "centered_top50": -0.0081
+      },
+      {
+        "cell_type": "human_dermal_fibroblast",
+        "dose_uM": 0.05,
+        "n_drugs": 11,
+        "uncentered_all": -0.0029,
+        "centered_all": -0.0016,
+        "centered_top50": -0.0351
+      },
+      {
+        "cell_type": "human_dermal_fibroblast",
+        "dose_uM": 0.5,
+        "n_drugs": 11,
+        "uncentered_all": 0.0135,
+        "centered_all": 0.0175,
+        "centered_top50": 0.0925
+      },
+      {
+        "cell_type": "human_dermal_fibroblast",
+        "dose_uM": 5.0,
+        "n_drugs": 11,
+        "uncentered_all": -0.0107,
+        "centered_all": -0.0091,
+        "centered_top50": -0.0025
+      },
+      {
+        "cell_type": "human_epithelial_melanocytes",
+        "dose_uM": 0.05,
+        "n_drugs": 11,
+        "uncentered_all": -0.0056,
+        "centered_all": -0.0057,
+        "centered_top50": -0.0809
+      },
+      {
+        "cell_type": "human_epithelial_melanocytes",
+        "dose_uM": 0.5,
+        "n_drugs": 11,
+        "uncentered_all": 0.0131,
+        "centered_all": 0.0221,
+        "centered_top50": 0.0888
+      },
+      {
+        "cell_type": "human_epithelial_melanocytes",
+        "dose_uM": 5.0,
+        "n_drugs": 11,
+        "uncentered_all": -0.0081,
+        "centered_all": 0.0058,
+        "centered_top50": 0.0555
+      },
+      {
+        "cell_type": "human_skeletal_muscle_myoblasts",
+        "dose_uM": 0.05,
+        "n_drugs": 11,
+        "uncentered_all": 0.0052,
+        "centered_all": 0.0082,
+        "centered_top50": -0.06
+      },
+      {
+        "cell_type": "human_skeletal_muscle_myoblasts",
+        "dose_uM": 0.5,
+        "n_drugs": 11,
+        "uncentered_all": 0.0106,
+        "centered_all": 0.0172,
+        "centered_top50": 0.0699
+      },
+      {
+        "cell_type": "human_skeletal_muscle_myoblasts",
+        "dose_uM": 5.0,
+        "n_drugs": 11,
+        "uncentered_all": 0.0113,
+        "centered_all": 0.0168,
+        "centered_top50": 0.0518
+      }
+    ],
+    "variance_decomposition_05uM": [
+      {
+        "n_compounds": 11,
+        "shared_energy_fraction": 0.5817,
+        "shared_vs_true_mean_corr": 0.0278,
+        "drug_specific_residual_all": 0.0225,
+        "drug_specific_residual_top50": 0.0116,
+        "cell_type": "human_aortic_smooth_muscle_cells"
+      },
+      {
+        "n_compounds": 11,
+        "shared_energy_fraction": 0.2983,
+        "shared_vs_true_mean_corr": -0.0011,
+        "drug_specific_residual_all": 0.0175,
+        "drug_specific_residual_top50": 0.0925,
+        "cell_type": "human_dermal_fibroblast"
+      },
+      {
+        "n_compounds": 11,
+        "shared_energy_fraction": 0.3905,
+        "shared_vs_true_mean_corr": 0.0425,
+        "drug_specific_residual_all": 0.0221,
+        "drug_specific_residual_top50": 0.0888,
+        "cell_type": "human_epithelial_melanocytes"
+      },
+      {
+        "n_compounds": 11,
+        "shared_energy_fraction": 0.4529,
+        "shared_vs_true_mean_corr": -0.0036,
+        "drug_specific_residual_all": 0.0172,
+        "drug_specific_residual_top50": 0.0699,
+        "cell_type": "human_skeletal_muscle_myoblasts"
+      }
+    ]
+  },
+  "gdpx2_chemistry_vs_chemcpa": {
+    "by_k": [
+      {
+        "k_anchors": 8,
+        "tanimoto_knn_top50": 0.0495,
+        "morgan_ridge_top50": 0.0932,
+        "chemcpa_top50": 0.1406
+      },
+      {
+        "k_anchors": 16,
+        "tanimoto_knn_top50": 0.0694,
+        "morgan_ridge_top50": 0.0698,
+        "chemcpa_top50": 0.1834
+      },
+      {
+        "k_anchors": 32,
+        "tanimoto_knn_top50": 0.169,
+        "morgan_ridge_top50": 0.1912,
+        "chemcpa_top50": 0.2351
+      },
+      {
+        "k_anchors": 64,
+        "tanimoto_knn_top50": 0.2397,
+        "morgan_ridge_top50": 0.1955,
+        "chemcpa_top50": 0.2461
+      }
+    ],
+    "paired_k64_knn_vs_chemcpa": {
+      "n_independent_compounds": 82,
+      "mean_a": 0.2397,
+      "mean_b": 0.2461,
+      "mean_diff": -0.0064,
+      "ci95_low": -0.0877,
+      "ci95_high": 0.0747,
+      "paired_t_stat": -0.1535,
+      "paired_t_pvalue": 0.8783703771867155,
+      "wilcoxon_pvalue": 0.6994855790133747
+    },
+    "paired_k64_ridge_vs_chemcpa": {
+      "n_independent_compounds": 82,
+      "mean_a": 0.1955,
+      "mean_b": 0.2461,
+      "mean_diff": -0.0507,
+      "ci95_low": -0.1596,
+      "ci95_high": 0.0553,
+      "paired_t_stat": -0.9275,
+      "paired_t_pvalue": 0.35640661179212557,
+      "wilcoxon_pvalue": 0.6521797985566444
+    }
+  }
+}
