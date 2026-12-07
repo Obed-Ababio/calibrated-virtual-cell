@@ -295,7 +295,11 @@
       "model_centered_top50": -0.013,
       "model_centered_all3k": -0.0005
     },
-    "retrained_decoder_k64": {},
+    "retrained_decoder_k64": {
+      "k_anchors": 64,
+      "retrained_decoder_top50_comp": -0.0086,
+      "n_compounds": 144
+    },
     "variance_decomposition_by_ct": {
       "A549": {
         "n_compounds": 144,

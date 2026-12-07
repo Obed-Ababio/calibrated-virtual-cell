@@ -201,34 +201,44 @@ def score_cellgemma_dataset(
             }
             print(f"  [Tahoe-100M Exact Overlap n={len(ov_ix)}]: ResidOnly={tahoe_ov_scores['resid_only_top50']:+.4f}, Centered={tahoe_ov_scores['model_centered_top50']:+.4f}")
 
-    # Also evaluate k=64 Retrained Rank Decoder on GDPx2 (5-fold CV)
+    # Also evaluate k=64 Retrained Rank Decoder (5-fold CV; uses stored cv_folds or deterministic 5-fold split)
     retrained_k64 = {}
-    if "cv_folds" in meta:
-        kmap = {f"{c}__{d}": i for i, (c, d) in enumerate(zip(s_cts, s_drugs))}
-        ret_scores_by_drug = {}
-        for fname, fspec in sorted(meta["cv_folds"].items()):
-            fidx = int(fname.split("_")[-1])
-            cal_pool = fspec["calibration_pool"]
-            te_drugs = fspec["test_compounds"]
-            rng = np.random.default_rng(fidx + 100 * 64)
-            anc_drugs = [cal_pool[j] for j in np.sort(rng.choice(len(cal_pool), size=min(64, len(cal_pool)), replace=False))]
-            for ct in cts:
-                cal_y = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in cal_pool], axis=0)
-                fmean = cal_y.mean(axis=0, keepdims=True)
-                anc_x = np.stack([rank_mat_saved[kmap[f"{ct}__{d}"]] for d in anc_drugs], axis=0)
-                anc_y = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in anc_drugs], axis=0)
-                anc_y_res = anc_y - anc_y.mean(axis=0, keepdims=True)
-                te_x = np.stack([rank_mat_saved[kmap[f"{ct}__{d}"]] for d in te_drugs], axis=0)
-                te_y_res = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in te_drugs], axis=0) - fmean
-                # Per-gene or low-rank Ridge decoder from rank features -> LFC residual
-                reg = Ridge(alpha=50.0, fit_intercept=False).fit(anc_x, anc_y_res)
-                pred = reg.predict(te_x)
-                sc = rowwise_pearson_delta(pred, te_y_res, 50)
-                for ii, d in enumerate(te_drugs):
-                    ret_scores_by_drug.setdefault(d, []).append(float(sc[ii]))
-        vals = [np.mean(v) for v in ret_scores_by_drug.values()]
-        retrained_k64 = {"k_anchors": 64, "retrained_decoder_top50_comp": round(float(np.mean(vals)), 4), "n_compounds": len(vals)}
-        print(f"  [k=64 Retrained Decoder 5-fold CV]: top50={retrained_k64['retrained_decoder_top50_comp']:+.4f} (n={len(vals)})")
+    folds_spec = meta.get("cv_folds")
+    if folds_spec is None:
+        uniq_d = sorted(set(s_drugs))
+        rng_sp = np.random.default_rng(42)
+        perm_d = rng_sp.permutation(uniq_d).tolist()
+        folds_spec = {
+            f"fold_{fi}": {
+                "calibration_pool": sorted(d for d in uniq_d if d not in set(perm_d[fi::5])),
+                "test_compounds": sorted(perm_d[fi::5]),
+            }
+            for fi in range(5)
+        }
+    kmap = {f"{c}__{d}": i for i, (c, d) in enumerate(zip(s_cts, s_drugs))}
+    ret_scores_by_drug = {}
+    for fname, fspec in sorted(folds_spec.items()):
+        fidx = int(fname.split("_")[-1])
+        cal_pool = fspec["calibration_pool"]
+        te_drugs = fspec["test_compounds"]
+        rng = np.random.default_rng(fidx + 100 * 64)
+        anc_drugs = [cal_pool[j] for j in np.sort(rng.choice(len(cal_pool), size=min(64, len(cal_pool)), replace=False))]
+        for ct in cts:
+            cal_y = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in cal_pool], axis=0)
+            fmean = cal_y.mean(axis=0, keepdims=True)
+            anc_x = np.stack([rank_mat_saved[kmap[f"{ct}__{d}"]] for d in anc_drugs], axis=0)
+            anc_y = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in anc_drugs], axis=0)
+            anc_y_res = anc_y - anc_y.mean(axis=0, keepdims=True)
+            te_x = np.stack([rank_mat_saved[kmap[f"{ct}__{d}"]] for d in te_drugs], axis=0)
+            te_y_res = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in te_drugs], axis=0) - fmean
+            reg = Ridge(alpha=50.0, fit_intercept=False).fit(anc_x, anc_y_res)
+            pred = reg.predict(te_x)
+            sc = rowwise_pearson_delta(pred, te_y_res, 50)
+            for ii, d in enumerate(te_drugs):
+                ret_scores_by_drug.setdefault(d, []).append(float(sc[ii]))
+    vals = [np.mean(v) for v in ret_scores_by_drug.values()]
+    retrained_k64 = {"k_anchors": 64, "retrained_decoder_top50_comp": round(float(np.mean(vals)), 4), "n_compounds": len(vals)}
+    print(f"  [k=64 Retrained Decoder 5-fold CV]: top50={retrained_k64['retrained_decoder_top50_comp']:+.4f} (n={len(vals)})")
 
     print(f"  Top-20 Housekeeping Spam: MT-*={100*mt_hits/max(tot_top20,1):.1f}%, RP*={100*rp_hits/max(tot_top20,1):.1f}%")
     print("  Variance Decomposition (Tahoe decoder):", json.dumps(vd_by_ct, indent=2))
