@@ -352,12 +352,15 @@ def train_lora(peft_model, tokenizer, examples: List[Dict], args, adapter_dir: P
                              lr_at(global_step - 1), (time.time() - t0) / 60)
                 if args.dry_run and global_step >= args.dry_run_steps:
                     break
+                if args.max_train_steps and global_step >= args.max_train_steps:
+                    LOG.info("  --max_train_steps=%d reached; stopping training early (smoke mode)", args.max_train_steps)
+                    break
         loss_curve.append(float(np.mean(running)) if running else float("nan"))
         adapter_dir.mkdir(parents=True, exist_ok=True)
         peft_model.save_pretrained(str(adapter_dir), safe_serialization=True)
         state_path.write_text(json.dumps({"epochs_done": epoch + 1, "loss_curve": loss_curve, "completed": False}))
         LOG.info("Epoch %d done: mean loss %.4f; adapter checkpoint saved to %s", epoch, loss_curve[-1], adapter_dir)
-        if args.dry_run:
+        if args.dry_run or (args.max_train_steps and global_step >= args.max_train_steps):
             break
     state_path.write_text(json.dumps({"epochs_done": args.epochs, "loss_curve": loss_curve, "completed": True}))
     peft_model.eval()
@@ -576,11 +579,21 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--merge_only", action="store_true")
     p.add_argument("--dry_run", action="store_true", help="CPU smoke test: tiny random model, 1 fold, k=8, 2 anchors, 1 step.")
     p.add_argument("--dry_run_steps", type=int, default=1)
+    p.add_argument("--smoke", action="store_true",
+                   help="Real-model GPU smoke test: 8 anchors, 2 optimizer steps, 2 test prompts, outputs under <output_dir>/smoke/.")
+    p.add_argument("--max_examples", type=int, default=0)
+    p.add_argument("--max_train_steps", type=int, default=0)
+    p.add_argument("--max_test_prompts", type=int, default=0)
     return p.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    if args.smoke:
+        args.max_examples, args.max_train_steps, args.max_test_prompts, args.epochs = 8, 2, 2, 1
+        args.output_dir = str(Path(args.output_dir) / "smoke")
+        LOG.info("SMOKE MODE: real model, %d anchors, %d steps, %d test prompts -> %s",
+                 args.max_examples, args.max_train_steps, args.max_test_prompts, args.output_dir)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
     import torch
 
@@ -633,6 +646,10 @@ def main() -> None:
             anchors, tests, per_ct = bench.fold_anchor_and_test_indices(fold_name, k)
             if args.dry_run:
                 anchors, tests = anchors[:2], tests[:2]
+            if args.max_examples:
+                anchors = anchors[: args.max_examples]
+            if args.max_test_prompts:
+                tests = tests[: args.max_test_prompts]
             LOG.info("[%s] %d anchor prompts (%d lineages), %d test prompts", tag, len(anchors), len(per_ct), len(tests))
 
             examples = []
