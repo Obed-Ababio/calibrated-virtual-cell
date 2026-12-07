@@ -34,6 +34,13 @@ stop_pod() {
       && echo "[runpod_job] pushed branch gpu-results/${JOB}" | tee -a "$LOG" \
       || echo "[runpod_job] WARNING: git push failed; tarball left in $OUTBOX" | tee -a "$LOG"
   fi
+  if [[ "$rc" != "0" && "${FAIL_HOLD_MIN:-30}" != "0" ]]; then
+    # Job failed: keep the pod alive (GPU idle) for FAIL_HOLD_MIN minutes so the log can be read before the
+    # container disk is wiped by the stop. Print the tail to container stdout as a second copy.
+    echo "[runpod_job] job FAILED (rc=$rc); holding pod for ${FAIL_HOLD_MIN:-30} min for log inspection" | tee -a "$LOG"
+    tail -n 80 "$LOG" >&2
+    sleep "$(( ${FAIL_HOLD_MIN:-30} * 60 ))"
+  fi
   if [[ "${STOP_POD_ON_EXIT:-1}" != "1" ]]; then
     echo "[runpod_job] STOP_POD_ON_EXIT=0: leaving pod running for the next chained job" | tee -a "$LOG"
   elif [[ -n "${RUNPOD_API_KEY:-}" && -n "${RUNPOD_POD_ID:-}" ]]; then

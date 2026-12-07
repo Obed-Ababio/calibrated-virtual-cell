@@ -1,0 +1,36 @@
+{
+  "_provenance": "Aggregate sections transcribed from results/summary_positive_control_tahoe.json produced on RunPod pod jo9cznd72xfhbm (NVIDIA A40, 2026-12-07 10:13 UTC) by scripts/17_positive_control_tahoe_gpu.py. Full file (with per_condition rows), the .npz and rollouts remain on the pod; see docs/PUBLICATION_PLAN.md status log for retrieval.",
+  "dataset": "vevotx/Tahoe-100M | cell_line=A549 (CVCL_0023) | 20 Tahoe drug names (18 OP3-overlap compounds) | 67 treated wells | 28 plate-matched DMSO_TF wells | 14 plates | 300 cells per pseudobulk",
+  "model": "google/cellgemma-e4b (bf16) + decoders/tahoe, 3 rollouts at T=0.7",
+  "normalisation": "pseudobulk raw UMI sum over 19,720 Tahoe decoder genes -> log1p(CP10k); plate-matched DMSO_TF control",
+  "model_card_reference_pearson_delta": {"tahoe_unseen_pert_cell": 0.76, "tahoe_unseen_perturbation": 0.56, "tahoe_unseen_cell_line": 0.73, "tahoe_mean_shift_baseline": "0.26-0.59"},
+  "results": {
+    "gene_space": {
+      "op3_3000_eval_genes": {
+        "n_conditions": 67,
+        "cellgemma_uncentered_all": 0.3066, "cellgemma_uncentered_top50": 0.5273,
+        "cellgemma_centered_all": 0.1491, "cellgemma_centered_top50": 0.2858,
+        "mean_shift_baseline_uncentered_all": 0.2945, "mean_shift_baseline_uncentered_top50": 0.4752,
+        "variance_decomposition": {"n_compounds": 67, "shared_energy_fraction": 0.4723, "shared_vs_true_mean_corr": 0.7485, "drug_specific_residual_all": 0.1491, "drug_specific_residual_top50": 0.2858}
+      },
+      "tahoe_full_universe": {
+        "n_conditions": 67,
+        "cellgemma_uncentered_all": 0.2464, "cellgemma_uncentered_top50": 0.5223,
+        "cellgemma_centered_all": 0.1244, "cellgemma_centered_top50": 0.3079,
+        "mean_shift_baseline_uncentered_all": 0.2397, "mean_shift_baseline_uncentered_top50": 0.4595,
+        "variance_decomposition": {"n_compounds": 67, "shared_energy_fraction": 0.4281, "shared_vs_true_mean_corr": 0.681, "drug_specific_residual_all": 0.1244, "drug_specific_residual_top50": 0.3079}
+      }
+    },
+    "by_dose_op3_3000_eval_genes": {
+      "0.05uM": {"n_conditions": 22, "cellgemma_uncentered_top50": 0.5048, "cellgemma_centered_all": 0.1113, "cellgemma_centered_top50": 0.2284, "mean_shift_baseline_uncentered_top50": 0.5175, "shared_energy_fraction": 0.6185},
+      "0.5uM": {"n_conditions": 22, "cellgemma_uncentered_top50": 0.5191, "cellgemma_centered_all": 0.1095, "cellgemma_centered_top50": 0.2633, "mean_shift_baseline_uncentered_top50": 0.4846, "shared_energy_fraction": 0.5813},
+      "5uM": {"n_conditions": 23, "cellgemma_uncentered_top50": 0.5566, "cellgemma_centered_all": 0.2094, "cellgemma_centered_top50": 0.3481, "mean_shift_baseline_uncentered_top50": 0.4258, "shared_energy_fraction": 0.4126}
+    },
+    "replicate_ceiling": {
+      "op3_3000_eval_genes": {"type": "split_half_technical (2 random cell halves per well; centered residuals like OP3 donor ceiling)", "n_conditions": 67, "r_half_vs_half_all": 0.3714, "r_half_vs_half_top50": 0.7469, "spearman_brown_oracle_all": 0.736, "spearman_brown_oracle_top50": 0.9247},
+      "tahoe_full_universe": {"n_conditions": 67, "r_half_vs_half_all": 0.2958, "r_half_vs_half_top50": 0.7818, "spearman_brown_oracle_all": 0.6757, "spearman_brown_oracle_top50": 0.9368},
+      "plate_replicate_pairs": {"n_pairs": 7, "mean_r_all": 0.1707, "mean_r_top50": 0.3895, "note": "Trametinib and Clotrimazole cross-plate pairs reproduce at 0.64-0.81 top-50; the three Topotecan pairs do not (-0.28 to 0.02), consistent with plate13 being an outlier plate."}
+    }
+  },
+  "interpretation": "In-domain positive control passes: on A549 (a Tahoe-100M training line) CellGemma-E4B's drug-specific (model-centered) top-50 Pearson delta is 0.286 against a 0.747 split-half technical ceiling (38% of ceiling), with 47% compound-invariant energy whose direction agrees with the true mean shift (r=0.75). On OP3 primary blood the same pipeline gives 0.027-0.038 centered with 84% compound-invariant energy anti-correlated with truth (r=-0.21). The pipeline therefore recovers genuine pharmacology where the model was trained, and the primary-tissue failure is a transfer failure, not a scoring artifact."
+}
