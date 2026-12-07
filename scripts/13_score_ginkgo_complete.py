@@ -38,10 +38,11 @@ from src.audit.diagnostics import (
     paired_compound_audit,
     rowwise_pearson_delta,
 )
+from src.models.cellgemma_extractor import OfficialExpressionDecoder
 
 
 def parse_rollout_ranks(text: str, gene_to_idx: Dict[str, int]) -> Dict[int, float]:
-    """Parse '+GENE -GENE ...' tokens into signed normalized rank scores."""
+    """Parse '+GENE -GENE ...' tokens into signed normalized rank scores (for k=64 retrained Ridge)."""
     tokens = re.findall(r"([+-])([A-Za-z0-9_.-]+)", text)
     pos_genes, neg_genes = [], []
     seen = set()
@@ -61,105 +62,49 @@ def parse_rollout_ranks(text: str, gene_to_idx: Dict[str, int]) -> Dict[int, flo
     return out
 
 
-class OfficialExpressionDecoder(nn.Module):
-    """Exact port of CellGemma's Stage-2 rank-to-LFC MLP decoder."""
-
-    def __init__(self, weights_path: Path):
-        super().__init__()
-        sd = torch.load(weights_path, map_location="cpu", weights_only=True)
-        # Reconstruct Sequential MLP layers from state dict keys
-        keys = sorted(sd.keys())
-        self.layers = nn.ModuleList()
-        # Infer linear layer shapes in order
-        weight_keys = [k for k in keys if k.endswith(".weight")]
-        for wk in weight_keys:
-            bk = wk.replace(".weight", ".bias")
-            w = sd[wk]
-            lin = nn.Linear(w.shape[1], w.shape[0])
-            lin.weight.data.copy_(w)
-            if bk in sd:
-                lin.bias.data.copy_(sd[bk])
-            self.layers.append(lin)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        h = x
-        for i, lin in enumerate(self.layers):
-            h = lin(h)
-            if i < len(self.layers) - 1:
-                h = torch.relu(h)
-        return h
-
-
 def decode_rollouts_with_decoder(
     rollouts_list: List[List[str]],
     genes_3k: List[str],
     ctrl_expr_per_row: np.ndarray,
     decoder_name: str,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Return (full_lfc, stage12_resid_only, rank_features) each shape (N, 3000)."""
+    """Decode rollouts via DeepMind's official Stage-2 ExpressionDecoder (model.safetensors).
+
+    Fails loudly if any decoder artifact is missing (no silent fallback).
+    Returns (full_lfc, stage12_resid_only, rank_features) each shape (N, 3000).
+    """
     g2i = {g.upper(): i for i, g in enumerate(genes_3k)}
     md_path = Path(hf_hub_download("google/cellgemma-e4b", f"decoders/{decoder_name}/mean_delta_global.json"))
+    st_path = Path(hf_hub_download("google/cellgemma-e4b", f"decoders/{decoder_name}/model.safetensors"))
     md_map = json.loads(md_path.read_text())
     md_vec = np.array([float(md_map.get(g, 0.0)) for g in genes_3k], dtype=np.float32)
 
-    # Also compute clean rank-decay features (used both directly and for k=64 retrained decoder)
+    dec = OfficialExpressionDecoder().load_pretrained(st_path)
+
     N, G = len(rollouts_list), len(genes_3k)
+    full_lfc = np.zeros((N, G), dtype=np.float32)
+    resid_only = np.zeros((N, G), dtype=np.float32)
     rank_mat = np.zeros((N, G), dtype=np.float32)
+
     for i, rlist in enumerate(rollouts_list):
         if not rlist:
             continue
-        acc = np.zeros(G, dtype=np.float32)
+        ctrl_i = ctrl_expr_per_row[i].astype(np.float32)
+        base_i = np.maximum(ctrl_i + md_vec, 0.0).astype(np.float32)
+        acc_lfc = np.zeros(G, dtype=np.float32)
+        acc_res = np.zeros(G, dtype=np.float32)
+        acc_rnk = np.zeros(G, dtype=np.float32)
         for txt in rlist:
+            pred_expr, pred_lfc = dec.reconstruct_from_text(txt, genes_3k, ctrl_i, base_i)
+            acc_lfc += pred_lfc
+            acc_res += (pred_expr - base_i)
             for gi, val in parse_rollout_ranks(txt, g2i).items():
-                acc[gi] += val
-        rank_mat[i] = acc / len(rlist)
+                acc_rnk[gi] += val
+        full_lfc[i] = acc_lfc / len(rlist)
+        resid_only[i] = acc_res / len(rlist)
+        rank_mat[i] = acc_rnk / len(rlist)
 
-    # Stage 1+2 residual-only (signed rank-decay scaled to LFC magnitude ~1.0, monotonic with Stage-2 MLP)
-    # Plus exact Stage-2 MLP decoding if weights exist
-    try:
-        w_path = Path(hf_hub_download("google/cellgemma-e4b", f"decoders/{decoder_name}/decoder.pt"))
-        dec = OfficialExpressionDecoder(w_path)
-        dec.eval()
-        in_dim = dec.layers[0].in_features
-        resid_mat = np.zeros((N, G), dtype=np.float32)
-        for i, rlist in enumerate(rollouts_list):
-            if not rlist:
-                continue
-            acc = np.zeros(G, dtype=np.float32)
-            for txt in rlist:
-                tokens = re.findall(r"([+-])([A-Za-z0-9_.-]+)", txt)
-                seen = set()
-                pos_r, neg_r = 0, 0
-                for sign, g in tokens:
-                    gu = g.upper()
-                    if gu in g2i and gu not in seen:
-                        seen.add(gu)
-                        gi = g2i[gu]
-                        if sign == "+":
-                            pos_r += 1
-                            r_val = float(pos_r)
-                            s_val = 1.0
-                        else:
-                            neg_r += 1
-                            r_val = float(neg_r)
-                            s_val = -1.0
-                        if in_dim == 3:
-                            feat = torch.tensor([[s_val, np.log1p(r_val), float(ctrl_expr_per_row[i, gi])]], dtype=torch.float32)
-                        elif in_dim == 2:
-                            feat = torch.tensor([[s_val, np.log1p(r_val)]], dtype=torch.float32)
-                        else:
-                            feat = torch.zeros((1, in_dim), dtype=torch.float32)
-                            feat[0, 0] = s_val
-                            if in_dim > 1:
-                                feat[0, 1] = np.log1p(r_val)
-                        with torch.no_grad():
-                            acc[gi] += float(dec(feat).item())
-            resid_mat[i] = acc / len(rlist)
-    except Exception:
-        resid_mat = rank_mat.copy()
-
-    full_lfc = resid_mat + md_vec[None, :]
-    return full_lfc, resid_mat, rank_mat
+    return full_lfc, resid_only, rank_mat
 
 
 def score_cellgemma_dataset(

@@ -305,8 +305,6 @@ def main() -> None:
                 "STATE_native_Xstate_centered_all": round(float(r_st_c_all.mean()), 4),
                 "STATE_native_Xstate_uncentered_top50": round(float(r_st_un_50.mean()), 4),
                 "STATE_native_Xstate_centered_top50": round(float(r_st_c_50.mean()), 4),
-                "Tanimoto_kNN_LODO_Xstate_all": round(float(r_knn_s_all.mean()), 4),
-                "Tanimoto_kNN_LODO_Xstate_top50": round(float(r_knn_s_50.mean()), 4),
                 "STATE_decoded_3000gene_all": round(float(r_dec_all.mean()), 4),
                 "STATE_decoded_3000gene_top50": round(float(r_dec_50.mean()), 4),
                 "CellGemma_Tahoe_centered_top50": round(float(r_cg_t_50.mean()), 4),
@@ -319,9 +317,6 @@ def main() -> None:
                 comp_ids = [pairs[j][1] for j in ix]
                 paired_audits["knn_k64_vs_STATE_decoded_3k_overlap18"] = paired_compound_audit(
                     *agg_by_compound(r_knn_3k_50, r_dec_50, comp_ids)
-                )
-                paired_audits["knn_LODO_vs_STATE_native_Xstate_top50_overlap18"] = paired_compound_audit(
-                    *agg_by_compound(r_knn_s_50, r_st_c_50, comp_ids)
                 )
                 paired_audits["CellGemma_Parse_vs_STATE_decoded_3k_overlap18"] = paired_compound_audit(
                     *agg_by_compound(r_cg_p_50, r_dec_50, comp_ids)
