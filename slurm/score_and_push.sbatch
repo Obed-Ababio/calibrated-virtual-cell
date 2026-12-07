@@ -20,9 +20,10 @@ for SEED in 0 1 2; do
 done
 python slurm/aggregate_lora_grid.py --results_dir results --out results/summary_op3_lora_grid.json
 # commit summaries (never the large artifacts) and push to a results branch
+if [ "${CVC_DRY:-0}" = 1 ]; then echo "[dry] skipping git commit/push"; bash slurm/pack_results.sh; exit 0; fi
 git config user.name "${GIT_USER_NAME:-$(whoami)}"; git config user.email "${GIT_USER_EMAIL:-$(whoami)@cluster}"
 git checkout -B "$RESULTS_BRANCH"
-git add results/summary_*.json results/summary_*.csv logs/*.out 2>/dev/null
+git add results/summary_*.json results/summary_*.csv 2>/dev/null
 git commit -qm "Cluster results $(hostname -s) $(date -u +%F): LoRA grid ($TARGET_FORMAT), positive control, STATE" || echo "nothing to commit"
 git push -u origin "$RESULTS_BRANCH" && echo ">> pushed $RESULTS_BRANCH" || echo ">> push failed: push manually with: git push -u origin $RESULTS_BRANCH"
 # large artifacts: tar for transfer

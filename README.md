@@ -48,6 +48,10 @@ python scripts/15_reviewer_robustness_cpu.py --k_values 16,64 --n_seeds 5
 python scripts/15b_anchor_design_stability_cpu.py
 ```
 
+## GPU Experiments on a SLURM cluster (recommended)
+
+One clone, one setup, one submit: see [`slurm/README.md`](slurm/README.md). `bash slurm/setup_env.sh` then `bash slurm/run_all.sh` queues the positive control, the full LoRA grid (5 folds x 3 seeds x k in 8/16/32/64) and the STATE jobs, scores everything, and pushes a results branch. `bash slurm/selftest.sh` exercises the whole chain locally on CPU in under a minute.
+
 ## GPU Experiments (RunPod, credit-safe)
 
 `scripts/16_lora_finetune_cellgemma_gpu.py` (LoRA fine-tuning on fold anchors), `scripts/17_positive_control_tahoe_gpu.py`

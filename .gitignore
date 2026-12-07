@@ -29,3 +29,6 @@ data/
 !results/op3_cellgemma*.jsonl.gz
 !results/summary_*.json
 !results/summary_*.csv
+
+# SLURM logs
+logs/

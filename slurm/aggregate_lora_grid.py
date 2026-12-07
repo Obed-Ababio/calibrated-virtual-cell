@@ -22,5 +22,5 @@ for (k, sl, meth), mets in sorted(cells.items()):
                 "pearson_all_mean": round(float(np.mean(mets["pearson_all"])), 4)})
 Path(a.out).write_text(json.dumps(out, indent=1))
 for r in out:
-    if r["slice"].startswith("high") and ("LoRA" in r["method"] or "kNN" in r["method"]) and "testCentered" in r["method"] or r["method"].startswith("Tanimoto"):
+    if r["slice"].startswith("high") and (r["method"].startswith("Tanimoto") or ("LoRA" in r["method"] and "testCentered" in r["method"])):
         print(f"k={r['k']:3d} {r['method']:45s} n={r['n_runs']:2d} top50={r['pearson_top50_mean']:.3f} ± {r['pearson_top50_sd']}")
