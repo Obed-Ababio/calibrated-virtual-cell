@@ -10,7 +10,7 @@
 #   * hard wall-clock cap via `timeout` (job is killed at max_minutes, pod still stops)
 #   * results/ and logs are tarred and pushed to the GitHub branch `gpu-results/<job_name>` if GH_TOKEN is set
 #     (falls back to leaving the tarball in /workspace/outbox for `runpodctl receive`)
-#   * pod is STOPPED (not terminated) via the RunPod API on exit, success or failure, so the disk survives
+#   * pod is STOPPED (not terminated) via the RunPod API on exit (unless STOP_POD_ON_EXIT=0 for chained jobs), so the disk survives
 #     for inspection but GPU billing ends. Set TERMINATE_ON_EXIT=1 to terminate instead (no storage billing).
 #
 # Required env in the pod: RUNPOD_POD_ID (set automatically by RunPod), RUNPOD_API_KEY (pass as pod env), optional GH_TOKEN.
@@ -34,7 +34,9 @@ stop_pod() {
       && echo "[runpod_job] pushed branch gpu-results/${JOB}" | tee -a "$LOG" \
       || echo "[runpod_job] WARNING: git push failed; tarball left in $OUTBOX" | tee -a "$LOG"
   fi
-  if [[ -n "${RUNPOD_API_KEY:-}" && -n "${RUNPOD_POD_ID:-}" ]]; then
+  if [[ "${STOP_POD_ON_EXIT:-1}" != "1" ]]; then
+    echo "[runpod_job] STOP_POD_ON_EXIT=0: leaving pod running for the next chained job" | tee -a "$LOG"
+  elif [[ -n "${RUNPOD_API_KEY:-}" && -n "${RUNPOD_POD_ID:-}" ]]; then
     local mutation="podStop"; [[ "${TERMINATE_ON_EXIT:-0}" == "1" ]] && mutation="podTerminate"
     echo "[runpod_job] calling $mutation on $RUNPOD_POD_ID" | tee -a "$LOG"
     curl -s -X POST "https://api.runpod.io/graphql?api_key=${RUNPOD_API_KEY}" -H 'Content-Type: application/json' \
