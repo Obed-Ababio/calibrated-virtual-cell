@@ -1,0 +1,338 @@
+{
+  "n_overlapping_tahoe_op3_drugs": 18,
+  "overlapping_drugs": [
+    "Belinostat",
+    "Cabozantinib",
+    "Clotrimazole",
+    "Crizotinib",
+    "Dabrafenib",
+    "Decitabine",
+    "Doxorubicin",
+    "Flutamide",
+    "HYDROXYUREA",
+    "LY2090314",
+    "Lapatinib",
+    "Methotrexate",
+    "Palbociclib",
+    "Penfluridol",
+    "Sunitinib",
+    "Topotecan",
+    "Trametinib",
+    "Vandetanib"
+  ],
+  "x_state_donor_noise_ceiling": {
+    "B cells": {
+      "n_drugs": 18,
+      "x_state_lodo_all": 0.2327,
+      "x_state_lodo_top50": 0.3875,
+      "x_state_oracle_all": 0.6488
+    },
+    "Myeloid cells": {
+      "n_drugs": 18,
+      "x_state_lodo_all": 0.339,
+      "x_state_lodo_top50": 0.5126,
+      "x_state_oracle_all": 0.7373
+    },
+    "NK cells": {
+      "n_drugs": 18,
+      "x_state_lodo_all": 0.1872,
+      "x_state_lodo_top50": 0.3453,
+      "x_state_oracle_all": 0.59
+    },
+    "T cells CD4+": {
+      "n_drugs": 18,
+      "x_state_lodo_all": 0.2443,
+      "x_state_lodo_top50": 0.4362,
+      "x_state_oracle_all": 0.6634
+    },
+    "T cells CD8+": {
+      "n_drugs": 16,
+      "x_state_lodo_all": -0.0348,
+      "x_state_lodo_top50": -0.086,
+      "x_state_oracle_all": 0.0
+    },
+    "T regulatory cells": {
+      "n_drugs": 18,
+      "x_state_lodo_all": 0.1495,
+      "x_state_lodo_top50": 0.313,
+      "x_state_oracle_all": 0.5407
+    }
+  },
+  "state_vs_cellgemma_by_dose": [
+    {
+      "dose_uM": 0.05,
+      "slice": "all_6_celltypes",
+      "n_conditions": 108,
+      "n_unique_drugs": 18,
+      "STATE_native_Xstate_uncentered_all": 0.005,
+      "STATE_native_Xstate_centered_all": 0.0067,
+      "STATE_native_Xstate_uncentered_top50": 0.0181,
+      "STATE_native_Xstate_centered_top50": 0.0244,
+      "Tanimoto_kNN_LODO_Xstate_all": -0.1391,
+      "Tanimoto_kNN_LODO_Xstate_top50": -0.2617,
+      "STATE_decoded_3000gene_all": 0.0253,
+      "STATE_decoded_3000gene_top50": 0.0392,
+      "CellGemma_Tahoe_centered_top50": 0.0927,
+      "CellGemma_Parse_centered_top50": 0.0858,
+      "Tanimoto_kNN_k64_3000gene_top50": 0.1409,
+      "Morgan_Ridge_k64_3000gene_top50": 0.0781
+    },
+    {
+      "dose_uM": 0.05,
+      "slice": "myeloid_and_cd4",
+      "n_conditions": 36,
+      "n_unique_drugs": 18,
+      "STATE_native_Xstate_uncentered_all": 0.0072,
+      "STATE_native_Xstate_centered_all": 0.0099,
+      "STATE_native_Xstate_uncentered_top50": 0.0405,
+      "STATE_native_Xstate_centered_top50": 0.0593,
+      "Tanimoto_kNN_LODO_Xstate_all": -0.1442,
+      "Tanimoto_kNN_LODO_Xstate_top50": -0.2677,
+      "STATE_decoded_3000gene_all": 0.0666,
+      "STATE_decoded_3000gene_top50": 0.0602,
+      "CellGemma_Tahoe_centered_top50": 0.0784,
+      "CellGemma_Parse_centered_top50": 0.079,
+      "Tanimoto_kNN_k64_3000gene_top50": 0.1861,
+      "Morgan_Ridge_k64_3000gene_top50": 0.0813
+    },
+    {
+      "dose_uM": 0.5,
+      "slice": "all_6_celltypes",
+      "n_conditions": 108,
+      "n_unique_drugs": 18,
+      "STATE_native_Xstate_uncentered_all": -0.0037,
+      "STATE_native_Xstate_centered_all": -0.0026,
+      "STATE_native_Xstate_uncentered_top50": -0.0198,
+      "STATE_native_Xstate_centered_top50": -0.012,
+      "Tanimoto_kNN_LODO_Xstate_all": -0.1391,
+      "Tanimoto_kNN_LODO_Xstate_top50": -0.2617,
+      "STATE_decoded_3000gene_all": 0.0002,
+      "STATE_decoded_3000gene_top50": 0.0019,
+      "CellGemma_Tahoe_centered_top50": 0.0927,
+      "CellGemma_Parse_centered_top50": 0.0858,
+      "Tanimoto_kNN_k64_3000gene_top50": 0.1409,
+      "Morgan_Ridge_k64_3000gene_top50": 0.0781
+    },
+    {
+      "dose_uM": 0.5,
+      "slice": "myeloid_and_cd4",
+      "n_conditions": 36,
+      "n_unique_drugs": 18,
+      "STATE_native_Xstate_uncentered_all": -0.0045,
+      "STATE_native_Xstate_centered_all": -0.0019,
+      "STATE_native_Xstate_uncentered_top50": -0.0116,
+      "STATE_native_Xstate_centered_top50": 0.0126,
+      "Tanimoto_kNN_LODO_Xstate_all": -0.1442,
+      "Tanimoto_kNN_LODO_Xstate_top50": -0.2677,
+      "STATE_decoded_3000gene_all": 0.0279,
+      "STATE_decoded_3000gene_top50": 0.0499,
+      "CellGemma_Tahoe_centered_top50": 0.0784,
+      "CellGemma_Parse_centered_top50": 0.079,
+      "Tanimoto_kNN_k64_3000gene_top50": 0.1861,
+      "Morgan_Ridge_k64_3000gene_top50": 0.0813
+    },
+    {
+      "dose_uM": 5.0,
+      "slice": "all_6_celltypes",
+      "n_conditions": 108,
+      "n_unique_drugs": 18,
+      "STATE_native_Xstate_uncentered_all": 0.0066,
+      "STATE_native_Xstate_centered_all": 0.0092,
+      "STATE_native_Xstate_uncentered_top50": 0.0067,
+      "STATE_native_Xstate_centered_top50": 0.0135,
+      "Tanimoto_kNN_LODO_Xstate_all": -0.1391,
+      "Tanimoto_kNN_LODO_Xstate_top50": -0.2617,
+      "STATE_decoded_3000gene_all": 0.0264,
+      "STATE_decoded_3000gene_top50": 0.0532,
+      "CellGemma_Tahoe_centered_top50": 0.0927,
+      "CellGemma_Parse_centered_top50": 0.0858,
+      "Tanimoto_kNN_k64_3000gene_top50": 0.1409,
+      "Morgan_Ridge_k64_3000gene_top50": 0.0781
+    },
+    {
+      "dose_uM": 5.0,
+      "slice": "myeloid_and_cd4",
+      "n_conditions": 36,
+      "n_unique_drugs": 18,
+      "STATE_native_Xstate_uncentered_all": 0.0101,
+      "STATE_native_Xstate_centered_all": 0.0161,
+      "STATE_native_Xstate_uncentered_top50": 0.0012,
+      "STATE_native_Xstate_centered_top50": 0.0163,
+      "Tanimoto_kNN_LODO_Xstate_all": -0.1442,
+      "Tanimoto_kNN_LODO_Xstate_top50": -0.2677,
+      "STATE_decoded_3000gene_all": 0.0396,
+      "STATE_decoded_3000gene_top50": 0.0546,
+      "CellGemma_Tahoe_centered_top50": 0.0784,
+      "CellGemma_Parse_centered_top50": 0.079,
+      "Tanimoto_kNN_k64_3000gene_top50": 0.1861,
+      "Morgan_Ridge_k64_3000gene_top50": 0.0813
+    }
+  ],
+  "state_variance_decomposition_05uM": [
+    {
+      "n_compounds": 18,
+      "shared_energy_fraction": 0.2038,
+      "shared_vs_true_mean_corr": -0.006,
+      "drug_specific_residual_all": 0.0007,
+      "drug_specific_residual_top50": -0.0226,
+      "cell_type": "B cells",
+      "space": "X_state_2058",
+      "x_hvg_shared_energy_fraction": 0.1697
+    },
+    {
+      "n_compounds": 18,
+      "shared_energy_fraction": 0.2063,
+      "shared_vs_true_mean_corr": 0.0517,
+      "drug_specific_residual_all": -0.0043,
+      "drug_specific_residual_top50": -0.0215,
+      "cell_type": "Myeloid cells",
+      "space": "X_state_2058",
+      "x_hvg_shared_energy_fraction": 0.2386
+    },
+    {
+      "n_compounds": 18,
+      "shared_energy_fraction": 0.2059,
+      "shared_vs_true_mean_corr": 0.0006,
+      "drug_specific_residual_all": -0.0176,
+      "drug_specific_residual_top50": -0.0772,
+      "cell_type": "NK cells",
+      "space": "X_state_2058",
+      "x_hvg_shared_energy_fraction": 0.2718
+    },
+    {
+      "n_compounds": 18,
+      "shared_energy_fraction": 0.2339,
+      "shared_vs_true_mean_corr": -0.0346,
+      "drug_specific_residual_all": 0.0004,
+      "drug_specific_residual_top50": 0.0468,
+      "cell_type": "T cells CD4+",
+      "space": "X_state_2058",
+      "x_hvg_shared_energy_fraction": 0.1995
+    },
+    {
+      "n_compounds": 18,
+      "shared_energy_fraction": 0.126,
+      "shared_vs_true_mean_corr": 0.0055,
+      "drug_specific_residual_all": 0.0015,
+      "drug_specific_residual_top50": 0.0048,
+      "cell_type": "T cells CD8+",
+      "space": "X_state_2058",
+      "x_hvg_shared_energy_fraction": 0.1005
+    },
+    {
+      "n_compounds": 18,
+      "shared_energy_fraction": 0.2015,
+      "shared_vs_true_mean_corr": -0.0098,
+      "drug_specific_residual_all": 0.0037,
+      "drug_specific_residual_top50": -0.0026,
+      "cell_type": "T regulatory cells",
+      "space": "X_state_2058",
+      "x_hvg_shared_energy_fraction": 0.1949
+    }
+  ],
+  "paired_compound_audits": {
+    "knn_k64_vs_STATE_decoded_3k_overlap18": {
+      "n_independent_compounds": 18,
+      "mean_a": 0.1861,
+      "mean_b": 0.0499,
+      "mean_diff": 0.1362,
+      "ci95_low": -0.0501,
+      "ci95_high": 0.3234,
+      "paired_t_stat": 1.3725,
+      "paired_t_pvalue": 0.18775116194690084,
+      "wilcoxon_pvalue": 0.2645263671875
+    },
+    "knn_LODO_vs_STATE_native_Xstate_top50_overlap18": {
+      "n_independent_compounds": 18,
+      "mean_a": -0.2677,
+      "mean_b": 0.0126,
+      "mean_diff": -0.2804,
+      "ci95_low": -0.384,
+      "ci95_high": -0.1756,
+      "paired_t_stat": -5.0921,
+      "paired_t_pvalue": 9.041463806987876e-05,
+      "wilcoxon_pvalue": 0.00025177001953125
+    },
+    "CellGemma_Parse_vs_STATE_decoded_3k_overlap18": {
+      "n_independent_compounds": 18,
+      "mean_a": 0.079,
+      "mean_b": 0.0499,
+      "mean_diff": 0.0291,
+      "ci95_low": -0.1575,
+      "ci95_high": 0.2121,
+      "paired_t_stat": 0.3004,
+      "paired_t_pvalue": 0.7674890615917236,
+      "wilcoxon_pvalue": 0.83172607421875
+    },
+    "knn_k64_vs_ChemCPA_k64_high_signal_n52": {
+      "n_independent_compounds": 52,
+      "mean_a": 0.2842,
+      "mean_b": 0.0281,
+      "mean_diff": 0.2561,
+      "ci95_low": 0.125,
+      "ci95_high": 0.3913,
+      "paired_t_stat": 3.7159,
+      "paired_t_pvalue": 0.0005034296570255106,
+      "wilcoxon_pvalue": 0.00043930735135661996
+    },
+    "ridge_k64_vs_ChemCPA_k64_high_signal_n52": {
+      "n_independent_compounds": 52,
+      "mean_a": 0.3496,
+      "mean_b": 0.0281,
+      "mean_diff": 0.3214,
+      "ci95_low": 0.1925,
+      "ci95_high": 0.4556,
+      "paired_t_stat": 4.7087,
+      "paired_t_pvalue": 1.9515727937867525e-05,
+      "wilcoxon_pvalue": 5.475036544943037e-05
+    }
+  },
+  "chemcpa_summary": {
+    "overall_by_k": [
+      {
+        "k_anchors": 8,
+        "pearson_all": 0.03231658286784984,
+        "pearson_top50": 0.024143672259641015
+      },
+      {
+        "k_anchors": 16,
+        "pearson_all": 0.08737261028983724,
+        "pearson_top50": 0.11272423888633823
+      },
+      {
+        "k_anchors": 32,
+        "pearson_all": 0.021712255273863643,
+        "pearson_top50": 0.008073380807606488
+      },
+      {
+        "k_anchors": 64,
+        "pearson_all": 0.07280361715880232,
+        "pearson_top50": 0.07933264620488528
+      }
+    ],
+    "high_signal_active_by_k": [
+      {
+        "k_anchors": 8,
+        "pearson_all": -0.06727076037196626,
+        "pearson_top50": -0.18933356045679728
+      },
+      {
+        "k_anchors": 16,
+        "pearson_all": 0.013779590136603563,
+        "pearson_top50": -0.04698671778322945
+      },
+      {
+        "k_anchors": 32,
+        "pearson_all": 0.0005967592932021534,
+        "pearson_top50": -0.042196128740382026
+      },
+      {
+        "k_anchors": 64,
+        "pearson_all": 0.05545500172039782,
+        "pearson_top50": 0.02748876065015793
+      }
+    ],
+    "high_signal_k64_compound_mean_all": 0.0479,
+    "high_signal_k64_compound_mean_top50": 0.0281
+  }
+}

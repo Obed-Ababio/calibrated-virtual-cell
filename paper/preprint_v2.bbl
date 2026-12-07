@@ -1,0 +1,71 @@
+\begin{thebibliography}{8}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Adduri et~al.(2025)Adduri, Gautam, Bevilacqua, Imran, Shah,
+  Naghipourfar, Teyssier, Ilango, Nagaraj, Dong, et~al.]{state2025}
+Abhinav~K. Adduri, Dhruv Gautam, Beatrice Bevilacqua, Alishba Imran, Rohan
+  Shah, Mohsen Naghipourfar, Noam Teyssier, Rajesh Ilango, Sanjay Nagaraj,
+  Mingze Dong, et~al.
+\newblock Predicting cellular responses to perturbation across diverse contexts
+  with {STATE}.
+\newblock Arc Institute Preprint / Hugging Face
+  \url{https://huggingface.co/arcinstitute/ST-SE-Tahoe}, 2025.
+
+\bibitem[Ahlmann-Eltze et~al.(2025)Ahlmann-Eltze, Huber, and
+  Anders]{ahlmann2025deep}
+Constantin Ahlmann-Eltze, Wolfgang Huber, and Simon Anders.
+\newblock Deep learning-based predictions of gene perturbation effects do not
+  yet outperform simple linear baselines.
+\newblock \emph{Nature Methods}, 2025.
+
+\bibitem[Burkhardt et~al.(2024)Burkhardt, Luecken, Benz,
+  et~al.]{op3neurips2023}
+Daniel~B. Burkhardt, Malte~D. Luecken, Andrew Benz, et~al.
+\newblock Open problems in single-cell perturbations: {PBMC} small-molecule
+  screen ({GSE279945}).
+\newblock NCBI Gene Expression Omnibus, Accession GSE279945; NeurIPS
+  Competition Track, 2024.
+
+\bibitem[{Google DeepMind}(2026)]{cellgemma2026}
+{Google DeepMind}.
+\newblock {CellGemma}: Open gene-native language models for transcriptional
+  perturbation prediction.
+\newblock \url{https://huggingface.co/google/cellgemma-e4b}, dec 2026.
+\newblock Model release, December 1, 2026.
+
+\bibitem[Hetzel et~al.(2022)Hetzel, Boehm, Kilbertus, G{\"u}nnemann,
+  Lotfollahi, and Theis]{hetzel2022predicting}
+Leon Hetzel, Simon Boehm, Niki Kilbertus, Stephan G{\"u}nnemann, Mohammad
+  Lotfollahi, and Fabian~J. Theis.
+\newblock Predicting cellular responses to novel drug perturbations at a
+  single-cell resolution.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~35, pages 26711--26722, 2022.
+
+\bibitem[Holm(1979)]{holm1979simple}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0
+  65--70, 1979.
+
+\bibitem[Rogers and Hahn(2010)]{rogers2010extended}
+David Rogers and Mathew Hahn.
+\newblock Extended-connectivity fingerprints.
+\newblock \emph{Journal of Chemical Information and Modeling}, 50\penalty0
+  (5):\penalty0 742--754, 2010.
+
+\bibitem[Wu et~al.(2024)Wu, Wershof, Schmon, Nassar, Osi{\'n}ski, Eksi, Yan,
+  Stark, Zhang, and Graepel]{wu2024perturbench}
+Yan Wu, Esther Wershof, Sebastian~M. Schmon, Marcel Nassar, B{\l}a{\.z}ej
+  Osi{\'n}ski, Ridvan Eksi, Zichen Yan, Rory Stark, Kun Zhang, and Thore
+  Graepel.
+\newblock {PerturBench}: Benchmarking machine learning models for cellular
+  perturbation analysis.
+\newblock Altos Labs Preprint; GitHub
+  \url{https://github.com/altoslabs/perturbench}, 2024.
+
+\end{thebibliography}

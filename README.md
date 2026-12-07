@@ -1,55 +1,52 @@
 # Do Virtual Cell Foundation Models Transfer to Primary Human Tissue?
-### An Empirical Audit of `CellGemma-E4B` on Primary Human PBMCs (`OP3` / `GSE279945`)
+### A Cross-Architecture Empirical Audit (`CellGemma-E4B`, `Arc STATE`, `ChemCPA`) & Diagnostic Instrument on Primary Human PBMCs (`OP3` / `GSE279945`)
 
-- **Preprint Manuscript (PDF):** [`paper/preprint_v1.pdf`](paper/preprint_v1.pdf) (LaTeX source: [`paper/preprint_v1.tex`](paper/preprint_v1.tex))
+- **NeurIPS v2 Manuscript (3-Model Class Audit + Diagnostic Instrument):** [`paper/preprint_v2.pdf`](paper/preprint_v2.pdf) ([LaTeX](paper/preprint_v2.tex), [arXiv tarball](paper/arxiv_v2_submission.tar.gz))
+- **Preprint v1 (`CellGemma-E4B` Focused Audit):** [`paper/preprint_v1.pdf`](paper/preprint_v1.pdf) ([LaTeX](paper/preprint_v1.tex), [arXiv tarball](paper/arxiv_v1_submission.tar.gz))
+- **Reusable Diagnostic Toolkit:** [`src/audit/diagnostics.py`](src/audit/diagnostics.py) (LODO + Spearman–Brown donor noise ceiling, orthogonal variance decomposition, compound-level Holm–Bonferroni testing)
 - **Executive Scientific Brief:** [`docs/FINDINGS_FOR_SCIENTIST_REVIEW.md`](docs/FINDINGS_FOR_SCIENTIST_REVIEW.md)
-- **License:** [MIT License](LICENSE) (code, benchmark splits, and evaluation outputs; `OP3` / `GSE279945` is public open-access data; `google/cellgemma-e4b` is Apache 2.0)
+- **License:** [MIT License](LICENSE)
 
 ---
 
 ## Headline Summary
 
-We audit Google DeepMind's `google/cellgemma-e4b` (8B total / 4.5B active parameters, evaluated in full unquantized `bfloat16` across `2,607` official $T=0.7$ rollouts, `355` input-prompt ablation rollouts, and all five relevant pretrained decoders) on donor-resolved primary human peripheral blood mononuclear cells (`OP3` / `GSE279945`: 146 LINCS-overlapping compounds, 6 immune lineages, 3 healthy donors).
+We audit **three distinct virtual-cell model families** on donor-resolved primary human peripheral blood mononuclear cells (`OP3` / `GSE279945`: 146 LINCS-overlapping compounds, 6 immune lineages, 3 healthy donors, 18 exact `Tahoe-100M` overlapping drugs):
 
-1. **Matched-Budget Transfer Failure (`k = 64` primary-cell anchor compounds):** On active compounds in high-signal primary `Myeloid` and `CD4+ T` cells (leave-one-donor-out ceiling $r = 0.510$ on top-50 DEGs), 2D Morgan fingerprints reach **`r = 0.347`** (`Tanimoto k-NN`, 68% of donor ceiling) and **`r = 0.351`** (`Morgan Ridge`, 69% of ceiling), whereas retraining `CellGemma`'s rank decoder on the identical 64 primary-cell compounds reaches only **`r = 0.074`** ($p = 2.19 \times 10^{-4}$ across $n = 52$ unique active compounds; $0.132$ vs. $0.016$, $p = 1.30 \times 10^{-5}$ across all $n = 146$ compounds and 6 lineages).
-2. **Residual-Only Peak vs. Generic Signature Collapse:** Across the entire study, `CellGemma`'s highest score on any scoring path is **`r = +0.121`** (`stage12_residual_only` on the baseline `Parse` prompt), which collapses to **`r = +0.027`** upon model-centering across compounds—reflecting that `84.0%` of `CellGemma`'s predicted LFC variance (`46.4%` of Stage-1 residual energy) is a single compound-invariant signature rather than drug-specific pharmacology.
-3. **Exhaustive Input-Prompt & Housekeeping Masking Ablations:** Pairing `Tahoe` or `SciPlex` global shifts with their matched decoders, supplying the true out-of-fold empirical `OP3` mean-global baseline, prompting at `10 µM`, or stripping mitochondrial (`MT-*`) and ribosomal (`RP[SL]*`) transcripts before or after inference fails to rescue transfer.
+1. **Model Family 1 — Gene-Native Perturbation LLM (`google/cellgemma-e4b`, full `bfloat16`, 2,607 rollouts + 355 prompt ablations):**
+   - On active compounds in high-signal `Myeloid` + `CD4+ T` cells (leave-one-donor-out ceiling $r = 0.510$ on top-50 DEGs), 2D Morgan fingerprints reach **`r = 0.347`** (`Tanimoto k-NN`, 68% ceiling) and **`r = 0.351`** (`Morgan Ridge`, 69% ceiling) at $k = 64$ anchors, whereas retraining `CellGemma`'s rank decoder reaches only **`r = 0.074`** ($p = 2.19 \times 10^{-4}$ across $n = 52$ active compounds; $0.132$ vs. $0.016$, $p = 1.30 \times 10^{-5}$ across all $n = 146$ compounds).
+   - Best scoring path anywhere (`Stage 1+2 Residual-Only` on `Parse`): **`+0.121`** row-averaged (`+0.137` compound-aggregated), collapsing to **`+0.027`** (`+0.038`) upon model-centering because **`84.0%`** of predicted LFC energy is a single compound-invariant signature anti-correlated with true mean shifts ($r = -0.205$).
+2. **Model Family 2 — Continuous Set-Transformer (`arcinstitute/STATE`: `SE-600M` + `ST-SE-Tahoe`, 18 exact `Tahoe-100M` overlap drugs $\times$ 3 doses):**
+   - `SE-600M` preserves strong primary blood drug biology: the empirical donor noise ceiling in native `X_state` (2,058-dim) space is **`0.513`** in `Myeloid` (`0.339` all dims; 3-donor oracle `0.737`) and **`0.436`** in `CD4+ T` (`0.244` all dims; oracle `0.663`).
+   - Yet zero-shot `ST-SE-Tahoe` collapses to near-zero in its own native `X_state` space across all three doses (`0.05`, `0.5`, `5.0 µM`: `-0.002` to `+0.016` centered; `+0.050–0.060` decoded via intercept-free LODO Ridge to 3,000 genes).
+   - **Contrasting failure mode:** Unlike `CellGemma`'s `84.0%` mode collapse, `Arc STATE` has low shared energy (`19.6%`) yet emits **orthogonal zero-correlation noise** ($r = -0.002$).
+3. **Model Family 3 — SMILES-Conditioned Compositional Autoencoder (`ChemCPA`, trained directly on `OP3` anchors across $k \in \{8, 16, 32, 64\}$):**
+   - Overfits severely at primary-cell anchor budgets (`-0.189 → -0.047 → -0.042 → +0.028` on active `Myeloid + CD4+ T`), beaten decisively by `Tanimoto k-NN` ($p = 5.03 \times 10^{-4}$) and `Morgan Ridge` ($p = 1.95 \times 10^{-5}$).
 
 ---
 
-## Reproducing All Tables & Figures on CPU (From Included `bfloat16` Outputs)
-
-All curated benchmark arrays (`benchmarks/op3_pbmc/`) and raw `bfloat16` model rollouts/priors (`results/op3_cellgemma_bf16_priors.*`, `results/op3_prompt_ablations_bf16.*`) are included directly in this repository:
+## Reproducing All Tables, Tests & Figures on CPU
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt matplotlib
+pip install -r requirements.txt matplotlib pytest
 
-# 1. Run unit tests
+# 1. Run unit tests (including src/audit/diagnostics.py)
 pytest -q
 
-# 2. Reproduce main 5-fold cross-validation evaluation
+# 2. Reproduce CellGemma-E4B 5-fold CV, variance decomposition, 20-seed scaling & prompt ablations
 python scripts/04_evaluate_calm_cell.py \
   --priors results/op3_cellgemma_bf16_priors.npz \
   --output_prefix results/summary_op3_bf16
-
-# 3. Reproduce variance decomposition, 20-seed scaling, Holm-Bonferroni tests & housekeeping masking
 python scripts/05_preprint_ablations_cpu.py
-
-# 4. Reproduce 6-variant bfloat16 input-prompt & residual-only scoring table
 python scripts/06c_score_prompt_ablations_cpu.py
 
-# 5. Regenerate all 4 publication figures (paper/figures/fig1..fig4.{pdf,png})
+# 3. Reproduce ChemCPA & Arc STATE multi-model audit
+python scripts/08b_run_chemcpa_op3_gpu.py
+python scripts/08c_score_multimodel_audit.py
+
+# 4. Regenerate all 5 publication figures (paper/figures/fig1..fig5.{pdf,png})
 python scripts/07_generate_preprint_figures.py
-```
-
-## Re-Running Full `bfloat16` GPU Extraction From Scratch (~48 GB VRAM)
-
-```bash
-# Main 869-prompt extraction (3x T=0.7 rollouts + 2-step KV-cached priors)
-bash scripts/run_cloud_gpu.sh 8 3
-
-# 355-prompt input/baseline/dose ablation on active Myeloid + CD4+ T compounds
-python scripts/06b_run_prompt_ablations_gpu.py --batch_size 8 --num_rollouts 2 --max_new_tokens 512
+python scripts/09_generate_fig5_multimodel.py
 ```
