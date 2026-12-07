@@ -133,6 +133,28 @@ The \texttt{OP3} dataset (\texttt{GSE279945}) profiles human PBMCs from three he
   \label{fig:scaling}
 \end{figure}
 
+\subsection{In-Domain Positive Control: The Pipeline Recovers Pharmacology Where the Model Was Trained}
+
+Before interpreting any primary-tissue failure we verify that our prompt construction, decoding, and ceiling-anchored scoring recover genuine drug biology on data the model was trained on. We pseudobulked \texttt{A549} cells from \texttt{Tahoe-100M} (a training cell line for both \texttt{CellGemma} and \texttt{STATE}) for the 18 \texttt{OP3}-overlapping compounds at all three \texttt{Tahoe} doses ($67$ drug--dose--plate conditions, $300$ cells per pseudobulk, plate-matched \texttt{DMSO} vehicle), built prompts with the official \texttt{Tahoe} mean-global baseline, and scored three $T=0.7$ rollouts through the \texttt{Tahoe} decoder with exactly the code path used for \texttt{OP3} (\texttt{scripts/17\_positive\_control\_tahoe\_gpu.py}; Table~\ref{tab:poscontrol}). The model-centered, drug-specific top-50 correlation is $0.286$ against a split-half technical ceiling of $0.747$ ($38\%$ of ceiling; $0.348$ at $5\,\mu\text{M}$), the compound-invariant share of predicted energy is $47\%$ and \emph{positively} aligned with the true mean shift ($r = 0.75$), and uncentered top-50 correlation ($0.527$) exceeds the mean-shift baseline ($0.475$). On \texttt{OP3} primary blood the same pipeline yields $0.027$--$0.038$ centered, $84\%$ compound-invariant energy, and anti-correlated mean shift ($r = -0.21$). The primary-tissue result is therefore a transfer failure, not a scoring artifact.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{In-domain positive control on \texttt{Tahoe-100M} \texttt{A549} (18 \texttt{OP3}-overlap compounds $\times$ 3 doses, $n = 67$ conditions) versus primary blood (\texttt{OP3}, high-signal slice).} Same prompts, decoder, and scoring code; only the data changes.}
+\label{tab:poscontrol}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{\texttt{A549} in-domain} & \textbf{\texttt{OP3} primary PBMC} \\
+\midrule
+Technical / donor ceiling (top-50) & 0.747 (split-half) & 0.510 (LODO) \\
+Uncentered top-50 $r$ (mean-shift baseline) & 0.527 (0.475) & 0.137 (0.121 row) \\
+\textbf{Model-centered top-50 $r$ (drug-specific)} & \textbf{0.286} & \textbf{0.027--0.038} \\
+Model-centered all-gene $r$ & 0.149 & 0.025 \\
+Compound-invariant energy share & 47\% & 84\% \\
+Shared signature vs.\ true mean shift ($r$) & $+0.75$ & $-0.21$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Matched-Budget Transfer Failure and Flat Calibration Scaling}
 
 Figure~\ref{fig:scaling}A and Table~\ref{tab:main_results} present our core \texttt{CellGemma-E4B} results. On the high-signal primary immune slice (\texttt{Myeloid} + \texttt{CD4+ T}, active Q4 drugs; $2 \to 1$ donor ceiling $r_{\text{top50}} = 0.510$), zero-shot \texttt{CellGemma-E4B} scores $+0.039$ with the \texttt{Parse} PBMC decoder ($+0.007$ row-averaged), $+0.003$ with the 2-step logit prior, $-0.003$ with \texttt{L1000}, and \textbf{inverts across all three single-cell cancer drug decoders} (\texttt{Tahoe}: $-0.151$, $p = 5.26 \times 10^{-5}$; \texttt{EmeraldBay}: $-0.156$, $p = 4.63 \times 10^{-5}$; \texttt{SciPlex}: $-0.165$, $p = 3.92 \times 10^{-5}$ vs.\ $k$-NN). Scoring Stage~1+2 residuals directly (\texttt{Stage~1+2 Residual-Only}) reaches $+0.137$ compound-aggregated ($+0.121$ row-averaged on \texttt{Parse}, $p = 1.58 \times 10^{-3}$; $+0.118\text{--}+0.157$ across all five decoders), yet model-centering collapses all five decoders to $+0.025\text{--}+0.068$.
@@ -380,7 +402,7 @@ To test whether transfer failure is specific to hematopoietic blood (\texttt{OP3
 Figure~\ref{fig:gdpx} and Table~\ref{tab:gdpx} confirm three decisive results:
 \begin{enumerate}
   \item \textbf{High-SNR replication across four solid primary tissues:} All four \texttt{GDPx2} primary tissues exhibit exceptionally clean $3 \to 1$ replicate reproducibility in 3,000-gene space (\texttt{Aortic SMC}: $0.919$, \texttt{Dermal Fibroblasts}: $0.895$, \texttt{Melanocytes}: $0.859$, \texttt{Skeletal Myoblasts}: $0.838$; active Q4: $0.953\text{--}0.971$) and in \texttt{SE-600M} native \texttt{X\_state} ($0.863\text{--}0.931$ top-50), eliminating low-SNR excuses. Yet both \texttt{CellGemma-E4B} ($+0.003\text{--}+0.015$ model-centered across all five pretrained Stage-2 \texttt{model.safetensors} decoders with $58.6\%\text{--}70.3\%$ shared energy; $+0.028$ retrained at $k=64$) and \texttt{Arc STATE} ($+0.017\text{--}+0.023$ all-dims, $+0.066$ mean top-50 in \texttt{X\_state}) again collapse across all four tissues.
-  \item \textbf{Cross-assay fragility on in-domain \texttt{A549} (\texttt{GDPx1}):} Even on \texttt{A549}---a cancer cell line present in \texttt{Tahoe-100M}, \texttt{SciPlex~3}, and \texttt{L1000}---profiling via bulk DRUG-seq (\texttt{GDPx1}, ceiling $0.686$) causes \texttt{CellGemma-E4B} to collapse ($-0.022$ centered on \texttt{Tahoe}, spanning $-0.022\text{--}+0.032$ across all five pretrained decoders, $66.5\%$ shared energy; $-0.013$ on the 37 exact \texttt{Tahoe-100M} overlap drugs), demonstrating that both \emph{cross-tissue} (\texttt{OP3} scRNA-seq) and \emph{cross-assay} (\texttt{GDPx1}/\texttt{GDPx2} bulk DRUG-seq) shifts break zero-shot foundation transfer.
+  \item \textbf{Cross-assay fragility on in-domain \texttt{A549} (\texttt{GDPx1}):} Even on \texttt{A549}---a cancer cell line present in \texttt{Tahoe-100M}, \texttt{SciPlex~3}, and \texttt{L1000}---profiling via bulk DRUG-seq (\texttt{GDPx1}, ceiling $0.686$) causes \texttt{CellGemma-E4B} to collapse ($-0.022$ centered on \texttt{Tahoe}, spanning $-0.022\text{--}+0.032$ across all five pretrained decoders, $66.5\%$ shared energy; $-0.013$ on the 37 exact \texttt{Tahoe-100M} overlap drugs), demonstrating that both \emph{cross-tissue} (\texttt{OP3} scRNA-seq) and \emph{cross-assay} (\texttt{GDPx1}/\texttt{GDPx2} bulk DRUG-seq) shifts break zero-shot foundation transfer, whereas the same \texttt{A549} line profiled in-domain by \texttt{Tahoe} split-pool scRNA-seq scores $0.286$ model-centered (Table~\ref{tab:poscontrol}).
   \item \textbf{Constructive contrast for \texttt{ChemCPA}:} Whereas \texttt{ChemCPA} overfits on noisy \texttt{OP3} primary blood ($0.028$), on high-SNR \texttt{GDPx2} primary tissues it scales cleanly across $k \in \{8, 16, 32, 64\}$ ($+0.141 \to +0.183 \to +0.235 \to +0.246$), matching \texttt{Tanimoto k-NN} ($+0.240$, paired $p = 0.878$) and outperforming calibrated \texttt{CellGemma-E4B} ($+0.028$) nearly $9\times$.
 \end{enumerate}
 
