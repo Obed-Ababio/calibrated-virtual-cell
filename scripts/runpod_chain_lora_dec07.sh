@@ -20,4 +20,10 @@ fi
 # Full run: fold_0, k=64, seed 0 (cap 360 min); pod stops itself on exit (held 30 min first if it fails).
 STOP_POD_ON_EXIT=1 FAIL_HOLD_MIN=30 bash scripts/runpod_job.sh lora_fold0_k64 360 -- python3 scripts/16_lora_finetune_cellgemma_gpu.py \
   --k_values 64 --folds fold_0 --seed 0 --skip_logit_prior --gen_batch_size 8
+# Persist outputs to a global volume mounted at /gvol. Mount it at pod CREATE time: mounting a volume on a
+# running pod restarts the container and wipes the container disk (this lost the Dec-7 LoRA outputs).
+if [ -d /gvol ]; then
+  D=/gvol/$(date -u +%Y%m%d_%H%M)_lora_fold0_k64; mkdir -p "$D"
+  cp -r results/op3_cellgemma_lora_* results/summary_op3_*lora* results/lora_adapters /workspace/outbox/*.log "$D"/ 2>/dev/null; sync; du -sh "$D"
+fi
 touch /workspace/outbox/CHAIN_DONE; sleep 120

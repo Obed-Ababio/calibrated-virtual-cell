@@ -1,0 +1,48 @@
+{
+  "_provenance": "Transcribed from results/summary_op3_lora_fold0_k64.json produced on RunPod pod 8myc0y1nclxoop (NVIDIA A40, 2026-12-07 19:27-19:35 UTC) by scripts/16_lora_finetune_cellgemma_gpu.py (training) and scripts/16b_score_lora_fold_cpu.py (scoring). Raw outputs (op3_cellgemma_lora_priors_k64.npz md5 57dd42c0cce8d128225bb76938a03d8d, rollouts md5 94c54eb81cbe881a527eb52652eb98f6, adapter 134 MB) are on the pod disk; see PUBLICATION_PLAN status log.",
+  "setup": {
+    "model": "google/cellgemma-e4b bf16 + LoRA r=16 alpha=32 dropout=0.05 on q/k/v/o/gate/up/down projections",
+    "fold": "fold_0", "k_anchors": 64, "seed": 0,
+    "training": "384 anchor prompts (64 compounds x 6 lineages), targets = true OP3 residual top-150 up / top-150 down genes in CellGemma token format (up_then_down), 3 epochs, lr 1e-4 cosine, micro-batch 1 x grad-accum 8 = 144 optimizer steps, max_seq_len 6144, target-only loss; 111 min on A40",
+    "loss_curve_by_epoch": [6.5876, 3.3029, 3.1727],
+    "generation": "3 rollouts at T=0.7 for the 175 fold_0 test prompts (all 6 lineages), decoded with tahoe and parse ExpressionDecoders",
+    "scoring": "identical rows/anchors to scripts/04 (seed = fold_idx + 100*k); true residual = test LFC minus calibration-pool mean; 'minusAnchorMean' = pred - mean LFC of the 64 anchors (04 convention); 'testCentered' = pred minus its own within-lineage mean over test rows (drug-specific only)"
+  },
+  "high_signal_myeloid_cd4_active_q4_n15": {
+    "Morgan_Ridge_k64":                 {"pearson_all": 0.3189, "pearson_top50": 0.4618},
+    "Tanimoto_kNN_k64":                 {"pearson_all": 0.3312, "pearson_top50": 0.4366},
+    "CellGemma_LoRA_tahoe_testCentered": {"pearson_all": 0.0241, "pearson_top50": 0.0481},
+    "CellGemma_Base_tahoe_testCentered": {"pearson_all": 0.0224, "pearson_top50": 0.0314},
+    "CellGemma_Base_parse_testCentered": {"pearson_all": 0.0231, "pearson_top50": 0.0247},
+    "CellGemma_LoRA_parse_testCentered": {"pearson_all": 0.0083, "pearson_top50": 0.0226},
+    "CellGemma_LoRA_parse_minusAnchorMean": {"pearson_all": -0.0535, "pearson_top50": -0.0196},
+    "CellGemma_Base_parse_minusAnchorMean": {"pearson_all": -0.0369, "pearson_top50": -0.0346},
+    "CellGemma_Base_tahoe_minusAnchorMean": {"pearson_all": -0.117, "pearson_top50": -0.2283},
+    "CellGemma_LoRA_tahoe_minusAnchorMean": {"pearson_all": -0.1289, "pearson_top50": -0.2412}
+  },
+  "all_lineages_n30": {
+    "Morgan_Ridge_k64":                 {"pearson_all": 0.1579, "pearson_top50": 0.2408},
+    "Tanimoto_kNN_k64":                 {"pearson_all": 0.1625, "pearson_top50": 0.2211},
+    "CellGemma_Base_tahoe_testCentered": {"pearson_all": 0.0163, "pearson_top50": 0.024},
+    "CellGemma_Base_parse_testCentered": {"pearson_all": 0.0151, "pearson_top50": 0.0173},
+    "CellGemma_LoRA_tahoe_testCentered": {"pearson_all": 0.0076, "pearson_top50": 0.006},
+    "CellGemma_LoRA_parse_testCentered": {"pearson_all": -0.0004, "pearson_top50": -0.0015},
+    "CellGemma_Base_parse_minusAnchorMean": {"pearson_all": -0.0264, "pearson_top50": -0.0194},
+    "CellGemma_LoRA_parse_minusAnchorMean": {"pearson_all": -0.0285, "pearson_top50": -0.0221},
+    "CellGemma_Base_tahoe_minusAnchorMean": {"pearson_all": -0.0433, "pearson_top50": -0.0609},
+    "CellGemma_LoRA_tahoe_minusAnchorMean": {"pearson_all": -0.0473, "pearson_top50": -0.0781}
+  },
+  "paired_tests_top50_high_signal_n15": {
+    "LoRA_tahoe_testCentered_vs_Base": {"mean_diff": 0.0167, "ci95": [-0.1137, 0.1503], "p_t": 0.817, "p_wilcoxon": 0.847},
+    "LoRA_parse_testCentered_vs_Base": {"mean_diff": -0.0022, "ci95": [-0.1415, 0.1462], "p_t": 0.978, "p_wilcoxon": 0.978},
+    "LoRA_tahoe_testCentered_vs_Tanimoto_kNN": {"mean_diff": -0.3885, "ci95": [-0.6025, -0.1522], "p_t": 0.0055, "p_wilcoxon": 0.0103},
+    "LoRA_parse_testCentered_vs_Tanimoto_kNN": {"mean_diff": -0.414, "ci95": [-0.6252, -0.1899], "p_t": 0.0029, "p_wilcoxon": 0.0043}
+  },
+  "paired_tests_top50_all_lineages_n30": {
+    "LoRA_tahoe_testCentered_vs_Base": {"mean_diff": -0.018, "ci95": [-0.059, 0.0243], "p_t": 0.412},
+    "LoRA_parse_testCentered_vs_Base": {"mean_diff": -0.0188, "ci95": [-0.0573, 0.0207], "p_t": 0.366},
+    "LoRA_tahoe_testCentered_vs_Tanimoto_kNN": {"mean_diff": -0.2151, "ci95": [-0.3525, -0.0788], "p_t": 0.0045},
+    "LoRA_tahoe_minusAnchorMean_vs_Base_minusAnchorMean": {"mean_diff": -0.0172, "ci95": [-0.0331, -0.0028], "p_t": 0.036, "note": "slightly worse than base"}
+  },
+  "interpretation": "LoRA fine-tuning of CellGemma-E4B's core attention/MLP weights on 64 primary-tissue anchor compounds (384 lineage-resolved prompts, loss 15.8 -> 3.17) does not recover drug-specific primary-tissue signal: test-centered top-50 r moves from 0.031 to 0.048 on the high-signal slice (p = 0.82) and from 0.024 to 0.006 pooled, while Tanimoto k-NN on the same anchors and rows reaches 0.437 (p = 0.006 vs LoRA). The adapter learned the output format (loss plateau ~3.2) but not compound-specific primary biology. Limitations: one fold, one seed, 3 epochs, n = 15 active high-signal compounds; up_then_down target format rather than the model's native interleaved format."
+}
