@@ -275,6 +275,33 @@ def wrap_lora(model, args):
     return peft_model
 
 
+def _target_only_loss(model, batch):
+    """Cross-entropy over the model turn only, materializing logits for just the last T positions.
+
+    Full-sequence logits (4.4k tokens x 262k vocab x fp32 = 4.7 GiB per copy) are what OOM'd on a 48 GB A40.
+    `logits_to_keep=T` keeps the final T positions; position i predicts token i+1, so logits[:, :-1] align
+    with labels[:, L-T+1:]. T covers every labelled token of every row (rows are right-padded with -100).
+    Falls back to the full-sequence HF loss if the model does not accept `logits_to_keep`.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    labels = batch["labels"]
+    L = labels.shape[1]
+    has_lbl = labels != -100
+    first = torch.where(has_lbl.any(dim=1), has_lbl.float().argmax(dim=1), torch.full_like(labels[:, 0], L - 1))
+    T = int(L - first.min().item()) + 1
+    T = max(2, min(T, L))
+    try:
+        out = model(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"], logits_to_keep=T)
+    except TypeError:
+        out = model(**batch)
+        return out.loss
+    logits = out.logits[:, :-1, :].float()
+    tgt = labels[:, L - T + 1:]
+    return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), tgt.reshape(-1), ignore_index=-100)
+
+
 def train_lora(peft_model, tokenizer, examples: List[Dict], args, adapter_dir: Path) -> List[float]:
     """Plain PyTorch loop: AdamW on LoRA params, cosine schedule w/ warmup, grad accumulation,
     loss on model turn only. Resumes from the last completed epoch adapter if present."""
@@ -333,10 +360,10 @@ def train_lora(peft_model, tokenizer, examples: List[Dict], args, adapter_dir: P
         for mb_i, mb in enumerate(micro_batches):
             batch = collate([examples[i] for i in mb], tokenizer.pad_token_id)
             batch = {k: v.to(device) for k, v in batch.items()}
-            out = peft_model(**batch)
-            loss = out.loss / args.grad_accum
+            full_loss = _target_only_loss(peft_model, batch)
+            loss = full_loss / args.grad_accum
             loss.backward()
-            running.append(float(out.loss.detach().float().cpu()))
+            running.append(float(full_loss.detach().float().cpu()))
             accum += 1
             if accum == args.grad_accum or mb_i == len(micro_batches) - 1:
                 torch.nn.utils.clip_grad_norm_(params, args.max_grad_norm)
