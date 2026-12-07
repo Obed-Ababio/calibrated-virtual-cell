@@ -561,7 +561,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--max_grad_norm", type=float, default=1.0)
     p.add_argument("--micro_batch", type=int, default=1)
     p.add_argument("--grad_accum", type=int, default=8)
-    p.add_argument("--max_seq_len", type=int, default=4096)
+    p.add_argument("--max_seq_len", type=int, default=6144, help="Real CellGemma OP3 prompts are ~4,130-4,190 tokens; 4096 drops every example.")
     p.add_argument("--log_every", type=int, default=5)
     # targets
     p.add_argument("--n_target_genes", type=int, default=150, help="Balanced top-|residual| up/down genes per target.")
@@ -644,6 +644,9 @@ def main() -> None:
                 if ex is not None:
                     examples.append(ex)
                     target_lens.append(int(np.sum(np.array(ex["labels"]) != -100)))
+            if not examples:
+                raise RuntimeError(f"[{tag}] 0 training examples survived tokenization: every prompt exceeded "
+                                   f"--max_seq_len={args.max_seq_len}. Raise --max_seq_len (prompts are ~4.2k tokens).")
             LOG.info("[%s] %d training examples; mean seq len %.0f; mean target tokens %.0f; example target: %s",
                      tag, len(examples), np.mean([len(e["input_ids"]) for e in examples]), np.mean(target_lens),
                      build_target_text(bench.residual_target(anchors[0]), bench.genes, valid_mask, 8, args.target_format))
