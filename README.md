@@ -1,7 +1,8 @@
 # Do Virtual Cell Foundation Models Transfer to Primary Human Tissue?
 ### A Cross-Architecture Empirical Audit (`CellGemma-E4B`, `Arc STATE`, `ChemCPA`) & Diagnostic Instrument on Primary Human PBMCs (`OP3` / `GSE279945`)
 
-- **NeurIPS v2 Manuscript (3-Model Class Audit + Diagnostic Instrument):** [`paper/preprint_v2.pdf`](paper/preprint_v2.pdf) ([LaTeX](paper/preprint_v2.tex), [arXiv tarball](paper/arxiv_v2_submission.tar.gz))
+- **Preprint v3 (in preparation; reviewer-hardened, related work, new robustness analyses):** [`paper/preprint_v3.tex`](paper/preprint_v3.tex) — see [`docs/PUBLICATION_PLAN.md`](docs/PUBLICATION_PLAN.md)
+- **Preprint v2 (arXiv v2 record; 3-Model Class Audit):** [`paper/preprint_v2.pdf`](paper/preprint_v2.pdf) ([LaTeX](paper/preprint_v2.tex), [arXiv tarball](paper/arxiv_v2_submission.tar.gz))
 - **Preprint v1 (`CellGemma-E4B` Focused Audit):** [`paper/preprint_v1.pdf`](paper/preprint_v1.pdf) ([LaTeX](paper/preprint_v1.tex), [arXiv tarball](paper/arxiv_v1_submission.tar.gz))
 - **Reusable Diagnostic Toolkit:** [`src/audit/diagnostics.py`](src/audit/diagnostics.py) (LODO + Spearman–Brown donor noise ceiling, orthogonal variance decomposition, compound-level Holm–Bonferroni testing)
 - **Executive Scientific Brief:** [`docs/FINDINGS_FOR_SCIENTIST_REVIEW.md`](docs/FINDINGS_FOR_SCIENTIST_REVIEW.md)
@@ -24,6 +25,35 @@ We audit **three distinct virtual-cell model families** on donor-resolved primar
    - Overfits severely at primary-cell anchor budgets (`-0.189 → -0.047 → -0.042 → +0.028` on active `Myeloid + CD4+ T`), beaten decisively by `Tanimoto k-NN` ($p = 5.03 \times 10^{-4}$) and `Morgan Ridge` ($p = 1.95 \times 10^{-5}$).
 
 ---
+
+## Scoring Your Own Model in 5 Lines
+
+```python
+from src.audit.evaluate import load_benchmark, evaluate_predictions
+bench = load_benchmark("benchmarks/op3_pbmc")          # or benchmarks/gdpx2_primary, benchmarks/gdpx1_a549
+pred  = my_model.predict_lfc(bench.sample_keys, bench.smiles, bench.ctrl_expr)   # (N, 3000) LFC vs DMSO
+report = evaluate_predictions(bench, pred, mode="zero_shot")
+print(report["summary"])                                # per-lineage + pooled, % of donor/replicate ceiling
+```
+
+Benchmark documentation: [`docs/DATASHEET.md`](docs/DATASHEET.md) and Croissant metadata [`benchmarks/croissant.json`](benchmarks/croissant.json). Install with `pip install -e .` (`pyproject.toml`).
+
+## Reviewer-Robustness Analyses (CPU)
+
+```bash
+# Hyperparameter sensitivity + nested-CV selection for the chemical baselines, CellGemma representation
+# probes (Ridge / cosine-kNN from the model's own 3,000-dim outputs), extra metrics, 5-20 anchor seeds
+python scripts/15_reviewer_robustness_cpu.py --k_values 16,64 --n_seeds 5
+# Greedy log-det anchor design stability under kernel jitter (chem-only vs chem+CellGemma prior vs random)
+python scripts/15b_anchor_design_stability_cpu.py
+```
+
+## GPU Experiments (RunPod, credit-safe)
+
+`scripts/16_lora_finetune_cellgemma_gpu.py` (LoRA fine-tuning on fold anchors), `scripts/17_positive_control_tahoe_gpu.py`
+(in-domain Tahoe positive control), `scripts/18_state_batch_ablation.sh` (STATE covariate ablation),
+`scripts/19_state_finetune_op3_gpu.sh` (STATE fine-tuning scaffold). Launch any of them with a hard time cap and
+automatic pod stop via `scripts/runpod_launch.sh` (see header for usage; requires `RUNPOD_API_KEY`).
 
 ## Reproducing All Tables, Tests & Figures on CPU
 

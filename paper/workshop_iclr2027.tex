@@ -1,0 +1,123 @@
+% ICLR 2027 workshop version. Swap the preamble below for \documentclass{article}\usepackage{iclr2027_workshop}
+% when the official style file is available; the body needs no changes.
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{2em}
+
+\title{\textbf{Virtual Cell Foundation Models Do Not Transfer to Primary Human Tissue:\\A Cross-Architecture, Multi-Tissue Audit}}
+\author{Obed Ababio \\ \small Independent Researcher \quad \texttt{ababioobed98@gmail.com} \\ \small \url{https://github.com/Obed-Ababio/calibrated-virtual-cell}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Virtual cell foundation models promise \emph{in silico} compound screening, but their chemical-perturbation training data come almost entirely from immortalized cancer cell lines. We audit three architecturally distinct families, the gene-native LLM \texttt{CellGemma-E4B}, the set-transformer \texttt{STATE}, and a SMILES-conditioned autoencoder (\texttt{ChemCPA}), on small-molecule perturbations of primary human tissue: donor-resolved PBMCs across six immune lineages and four solid primary tissues, with an \texttt{A549} cross-assay control. Every score is anchored to an empirical donor noise ceiling and a matched-budget 2D-chemistry baseline. Both zero-shot foundation models fail on every primary tissue, and for different reasons: \texttt{CellGemma} collapses most of its predicted variance onto a compound-invariant signature, whereas \texttt{STATE}'s encoder preserves donor-reproducible drug biology that its cancer-trained transition model discards. Simple Tanimoto $k$-NN over 64 primary-cell anchors recovers 68\% of the donor ceiling. We release benchmarks, splits, raw outputs, and an audit toolkit.
+\end{abstract}
+
+\section{Introduction}
+
+Recent virtual-cell models span three paradigms: gene-native generative LLMs such as Google DeepMind's \texttt{CellGemma-E4B} \citep{cellgemma2026}, which emit ranked $\pm$gene tokens; continuous set-transformers such as Arc Institute's \texttt{STATE} (\texttt{SE-600M} encoder plus \texttt{ST-SE-Tahoe} transition model; \citealp{adduri2025predicting}), which predict perturbation trajectories in a 2,058-dimensional embedding; and compositional autoencoders such as \texttt{ChemCPA} \citep{hetzel2022predicting}. In all of their training mixtures, small-molecule pharmacology is observed almost exclusively in cancer monocultures (\texttt{Tahoe-100M}, \texttt{SciPlex~3}, \texttt{L1000}; \citealp{zhang2025tahoe,srivatsan2020massively,subramanian2017next}), while primary immune cells appear only under cytokine stimulation \citep{oesinghaus2025cytokine}. Whether such models generalize to drugs applied to primary human tissue, the setting that matters for translation, has not been tested.
+
+Prior audits report that deep perturbation models often fail to beat linear baselines on genetic Perturb-seq \citep{ahlmann2025deep,kernfeld2023systematic,nadig2025transcriptome} and that zero-shot foundation embeddings underperform on simple tasks \citep{kedzierska2025zeroshot,boiarsky2024deeper,csendes2025benchmarking}; the OP3 competition found simple models leading on cross-cell-type chemical prediction \citep{szalata2024benchmark}. These studies are confined to genetic perturbations or to the cancer lines the models saw in training. We differ in four ways: small molecules in primary tissue, five tissues and two assays, three architectures under one protocol, and a variance decomposition that says \emph{why} each model fails, not only that it does.
+
+\textbf{Contributions.} (1)~A ceiling-anchored protocol: leave-one-donor-out (LODO) and Spearman--Brown noise ceilings \citep{schoppe2016measuring}, an orthogonal shared-versus-specific variance decomposition, and compound-level paired tests with Holm control \citep{holm1979simple}, released as a tested package. (2)~A full \texttt{bfloat16} audit of \texttt{CellGemma-E4B} (2,607 rollouts, five pretrained decoders, six prompt ablations) showing that no few-shot use of the model approaches 2D fingerprints at matched anchor budgets. (3)~A cross-architecture audit of \texttt{STATE} in its native embedding space and of \texttt{ChemCPA} trained directly on primary anchors. (4)~Replication on four solid primary tissues (Ginkgo \texttt{GDPx2}) and a cross-assay \texttt{A549} control (\texttt{GDPx1}).
+
+\section{Protocol and Benchmarks}
+
+\textbf{Protocol.} Correlations on perturbation benchmarks are uninterpretable without two anchors. First, a \emph{biological noise ceiling}: for a donor-resolved tensor $\Delta\in\mathbb{R}^{K\times N\times G}$ we compute compound-specific residuals per donor, score the $(K-1)$-donor mean against each held-out donor across all genes and the held-out top-50 DEGs, and average over donors; Spearman--Brown then gives the $K$-donor oracle bound \citep{spearman1910correlation,brown1910some}. Second, a \emph{variance decomposition}: a predicted matrix $\hat\Delta$ splits exactly into $N\|\bar\mu_{\text{pred}}\|^2+\|R_{\text{pred}}\|_F^2$, and reporting the shared fraction $f_{\text{shared}}$ with $r(\bar\mu_{\text{pred}},\bar\mu_{\text{true}})$ and the mean residual correlation distinguishes \emph{generic-signature mode collapse} ($f_{\text{shared}}\gg0.5$) from \emph{orthogonal noise} ($f_{\text{shared}}\ll0.5$, $r_{\text{resid}}\approx0$). All tests aggregate to independent compounds before paired $t$, Wilcoxon, and bootstrap CIs. Few-shot methods see $k\in\{8,16,32,64\}$ anchor compounds drawn from a fold's calibration pool under 5-fold compound-disjoint CV; the anchor mean shift is subtracted from every prediction so scores reflect drug-specific residuals.
+
+\textbf{OP3 primary PBMCs.} GSE279945 \citep{op3neurips2023} profiles PBMCs from three healthy donors treated for 24\,h with 146 small molecules across six immune lineages. We pseudobulk per donor, compound, and lineage, restrict vehicle controls strictly to DMSO (the raw \texttt{control} flag also marks the positive controls Belinostat and Dabrafenib; published pipelines \citep{wu2024perturbench} already isolate DMSO), and keep the 3,000 most responsive genes. The LODO ceiling stratifies lineages sharply (Figure~\ref{fig:scaling}B): Myeloid and CD4$^{+}$ T cells carry reproducible drug biology, CD8$^{+}$ T and Treg are near noise. Our primary slice is top-quartile-active compounds in Myeloid and CD4$^{+}$ T cells ($n=52$ compounds), ranked on two donors so activity selection never touches the evaluation donor. All 147 annotated compounds carry LINCS identifiers and 18 overlap exactly with \texttt{Tahoe-100M}, so OP3 isolates cross-tissue transfer of known chemical matter.
+
+\textbf{GDPx2 and GDPx1.} Two Ginkgo Datapoints bulk DRUG-seq corpora: \texttt{GDPx2} profiles four primary non-blood tissues (dermal fibroblasts, aortic smooth muscle, skeletal myoblasts, melanocytes; 82 compounds, 328 conditions, four replicates) and \texttt{GDPx1} profiles the in-domain cancer line \texttt{A549} (144 compounds). Replicate ceilings replace donor ceilings.
+
+\textbf{Models.} \texttt{CellGemma-E4B} is run unquantized in \texttt{bfloat16} with the official prompt format, three rollouts per prompt, and all five pretrained decoders; we score zero-shot, Stage~1+2 residual-only, and model-centered outputs, and retrain the rank-to-residual decoder on the $k$ anchors (DeepMind's custom-assay recipe). \texttt{STATE} is evaluated on the 18 exact \texttt{Tahoe} overlap drugs at three doses, both in its native \texttt{X\_state} space against a native-space donor ceiling and after an intercept-free leave-one-drug-out linear decoding to the 3,000 genes. \texttt{ChemCPA} is trained jointly across lineages on the same anchor draws. Baselines are Tanimoto $k$-NN over 1024-bit Morgan fingerprints and Morgan Ridge regression on the same anchors.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_scaling_and_ceiling.pdf}
+  \caption{\textbf{Few-shot scaling versus donor reproducibility on OP3.} \textbf{(A)} On active compounds in Myeloid and CD4$^{+}$ T cells, Tanimoto $k$-NN climbs from $0.055\pm0.047$ to $0.256\pm0.031$ (20 random anchor seeds, $\pm1$ SD) toward the $0.510$ donor ceiling, while \texttt{CellGemma} variants stay near zero or inverted ($0.007\to0.059$ for the retrained decoder). \textbf{(B)} Leave-one-donor-out residual Pearson by lineage.}
+  \label{fig:scaling}
+\end{figure}
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Ceiling-anchored summary (top-50 DEG Pearson $\Delta$, compound-aggregated).} OP3 rows: active compounds in Myeloid $+$ CD4$^{+}$ T cells ($n=52$), $k=64$ anchors, $2\to1$ donor ceiling. GDPx2 rows: four solid primary tissues ($n=82$), $3\to1$ replicate ceiling. STATE rows use the exact \texttt{Tahoe} overlap drugs ($n=18$ OP3, $n=11$ GDPx2) and, where marked, the native-embedding ceiling. $p$-values are compound-level paired tests against the named reference.}
+\label{tab:main}
+\small
+\begin{tabular}{@{}llccl@{}}
+\toprule
+\textbf{Benchmark} & \textbf{Method} & \textbf{Top-50 $r$} & \textbf{\% ceiling} & \textbf{Note} \\
+\midrule
+OP3 PBMC & Donor ceiling & 0.510 & 100 & LODO, $2\to1$ \\
+ & Morgan Ridge ($k=64$) & \textbf{0.351} & 69 & \\
+ & Tanimoto $k$-NN ($k=64$) & \textbf{0.347} & 68 & reference \\
+ & \texttt{CellGemma} residual-only (best decoder) & 0.137 & 27 & $p=1.6\times10^{-3}$ vs.\ $k$-NN \\
+ & \texttt{CellGemma} retrained decoder ($k=64$) & 0.074 & 14 & $p=2.2\times10^{-4}$ vs.\ $k$-NN \\
+ & \texttt{CellGemma} model-centered (Parse) & 0.038 & 7 & \\
+ & \texttt{STATE} decoded to genes ($0.5\,\mu$M, $n=18$) & 0.050 & 10 & $p=0.77$ vs.\ \texttt{CellGemma} \\
+ & \texttt{STATE} native \texttt{X\_state} ($0.5\,\mu$M, $n=18$) & 0.013 & 3 & native ceiling 0.474 \\
+ & \texttt{ChemCPA} ($k=64$) & 0.028 & 5 & $p=2.0\times10^{-5}$ vs.\ Ridge \\
+\midrule
+GDPx2 solid & Replicate ceiling & 0.878 & 100 & $3\to1$ \\
+ & \texttt{ChemCPA} ($k=64$) & \textbf{0.246} & 28 & \\
+ & Tanimoto $k$-NN ($k=64$) & \textbf{0.240} & 27 & $p=0.88$ vs.\ \texttt{ChemCPA} \\
+ & Morgan Ridge ($k=64$) & 0.196 & 22 & \\
+ & \texttt{CellGemma} zero-shot (L1000 / Tahoe) & 0.049 / $-0.015$ & 6 / -- & \\
+ & \texttt{CellGemma} retrained decoder ($k=64$) & 0.028 & 3 & \\
+ & \texttt{CellGemma} model-centered (5 decoders) & 0.003--0.015 & $\le2$ & \\
+ & \texttt{STATE} native \texttt{X\_state} ($n=11$) & 0.066 & 7 & native ceiling 0.886 \\
+\midrule
+GDPx1 A549 & Replicate ceiling & 0.686 & 100 & in-domain line, bulk assay \\
+ & \texttt{CellGemma} model-centered (Tahoe) & $-0.022$ & -- & cross-assay failure \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Zero-shot and few-shot transfer fails on PBMCs.} Table~\ref{tab:main} and Figure~\ref{fig:scaling}A give the pre-specified comparison at $k=64$ anchors. Both 2D-chemistry baselines recover roughly two thirds of the donor ceiling on the high-signal slice; the best score obtainable from \texttt{CellGemma} anywhere in our grid, scoring Stage~1+2 residuals from its most favorable decoder and prompt, recovers about a quarter, and retraining its decoder on the same 64 anchors recovers one seventh. Three of five zero-shot decoders (Tahoe, SciPlex, EmeraldBay, all trained on single-cell cancer drug screens) invert on primary blood. Across 20 random anchor seeds the chemical baseline scales steeply with $k$ while every \texttt{CellGemma} variant stays flat; no prompt variant (alternative mean-global baselines, 10\,$\mu$M dosing, stripping housekeeping genes from the source profile) changes this.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_multimodel_audit.pdf}
+  \caption{\textbf{Three architectures on primary PBMCs.} \textbf{(A)} All three families trail 2D chemistry on the high-signal slice. \textbf{(B)} The \texttt{SE-600M} encoder preserves donor-reproducible drug biology in native \texttt{X\_state} (donor ceiling $0.513$ in Myeloid, $0.436$ in CD4$^{+}$ T) while zero-shot \texttt{ST-SE-Tahoe} is at $r\approx0$ in every lineage. \textbf{(C)} \texttt{CellGemma} places $84.0\%$ of predicted energy on a compound-invariant signature ($r=-0.205$ with the true mean shift); \texttt{STATE} has $19.6\%$ shared energy but drug residuals uncorrelated with truth ($r=-0.002$).}
+  \label{fig:multimodel}
+\end{figure}
+
+\textbf{Mechanism: two different failure modes.} The variance decomposition (Figure~\ref{fig:multimodel}C) separates the two foundation models cleanly. \texttt{CellGemma} exhibits generic-signature mode collapse: most of its predicted energy is a single compound-invariant vector that is anti-correlated with the true lineage mean response, and the small drug-specific remainder is essentially uncorrelated with truth; at the token level it conflates primary myeloid context with cytokine stimulation, emitting an acute \texttt{IL1B}/\texttt{CXCL8} burst for the immunosuppressive HDAC inhibitor Belinostat, with mitochondrial and ribosomal genes filling a quarter of top-20 ranks. \texttt{STATE} fails differently. Applying the LODO ceiling in its own embedding space shows that \texttt{SE-600M} encodes donor-reproducible primary drug biology at a level comparable to gene space (Figure~\ref{fig:multimodel}B), yet the cancer-trained transition model returns trajectories with low shared energy and zero drug-specific correlation: orthogonal noise rather than a wrong shared signature. The two models are statistically indistinguishable on the same 18 overlap drugs and both trail Tanimoto $k$-NN, although that last comparison is underpowered at $n=18$. \texttt{ChemCPA}, trained directly on primary anchors, overfits at every OP3 budget.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_cross_tissue_gdpx2_gdpx1.pdf}
+  \caption{\textbf{Replication on four solid primary tissues (GDPx2) and the A549 cross-assay control (GDPx1).} \textbf{(A)} With a $0.878$ replicate ceiling, zero-shot and calibrated \texttt{CellGemma} and zero-shot \texttt{STATE} again fail, while direct primary-tissue training (\texttt{ChemCPA} $0.246$, Tanimoto $k$-NN $0.240$) recovers genuine pharmacology; \texttt{CellGemma} also fails on in-domain A549 under bulk DRUG-seq ($-0.022$). \textbf{(B)} \texttt{SE-600M} keeps $0.863$--$0.931$ top-50 replicate reproducibility in native \texttt{X\_state} across all four tissues; \texttt{ST-SE-Tahoe} collapses to $0.017$--$0.023$.}
+  \label{fig:gdpx}
+\end{figure}
+
+\textbf{Replication on solid tissue and the cross-assay control.} GDPx2 removes the low-SNR objection: its replicate ceiling is far above OP3's, yet \texttt{CellGemma} (all five decoders, model-centered, and the retrained decoder) and \texttt{STATE} collapse again across all four tissues (Figure~\ref{fig:gdpx}). Here \texttt{ChemCPA} scales cleanly with anchor budget and matches Tanimoto $k$-NN, so direct primary-tissue training is not the problem; cancer-line pretraining is. On the in-domain \texttt{A549} line profiled by bulk DRUG-seq, \texttt{CellGemma} also fails, so both cross-tissue and cross-assay shift break zero-shot transfer.
+
+\section{Discussion, Limitations, and Work in Progress}
+
+\textbf{Practical recipe.} For a fixed primary-tissue budget today: compute the LODO ceiling first and discard lineages that cannot support evaluation; spend a compact anchor budget of chemically diverse compounds on 2D similarity, which already recovers about two thirds of the ceiling; and do not blend zero-shot cancer-trained priors into primary-tissue predictions. Two falsifiable predictions follow from the mechanism: encoder-only or decoder-only updates will not close the gap, because the \texttt{STATE} encoder already preserves the signal and the \texttt{CellGemma} decoder retraining does not recover it; and genuine primary-tissue transfer will show as a drop in \texttt{CellGemma}'s compound-invariant fraction below one half and a rise of \texttt{STATE}'s native-space drug correlation above half of its native ceiling.
+
+\textbf{Limitations.} \texttt{STATE} can only be scored on the 18 OP3 and 11 GDPx2 \texttt{Tahoe} overlap drugs, so its paired comparison to chemistry is underpowered even though its absolute collapse against the native ceiling is not. GDPx1/GDPx2 use bulk DRUG-seq, conflating cross-assay and cross-tissue shift relative to OP3's single-cell assay. OP3 has few congeneric chemical series. All models were evaluated frozen or with lightweight readout adaptation; our \texttt{ChemCPA} is a re-implementation without the original L1000 pretraining.
+
+\textbf{In progress.} We are running, and would value reviewer input on, five additions that address the frozen-model objection directly: (i)~LoRA fine-tuning of \texttt{CellGemma-E4B} on the $k$ anchor prompts per fold, with the same scaling curve; (ii)~fine-tuning \texttt{ST-SE-Tahoe} on OP3 anchor cell sets; (iii)~an in-domain positive control on a held-out \texttt{Tahoe-100M} cell line, where both models are expected to work, to bound pipeline error; (iv)~the official \texttt{chemCPA} with L1000 pretraining on the same splits; and (v)~nested-CV selection and sensitivity grids for every baseline hyperparameter, plus ridge and kernel probes from \texttt{CellGemma}'s own representations as the apples-to-apples few-shot comparison. Code, benchmark bundles, splits, raw rollouts, and the audit package are released under MIT.
+
+\bibliographystyle{plainnat}
+\bibliography{references,references_additional}
+
+\end{document}

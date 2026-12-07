@@ -61,6 +61,10 @@ def select_anchors_joint_logdet(
 
     joint_kernel = (1.0 - alpha_bio) * chem_sim_matrix + alpha_bio * k_bio
     gram = joint_kernel / max(noise_var, 1e-6) + np.eye(n, dtype=np.float64)
+    # Greedy log-det selection is chaotic under near-ties: BLAS-level (~1e-15) differences in the
+    # z_norm @ z_norm.T product flipped argmax choices across machines and changed the selected
+    # panel entirely. Rounding the Gram matrix makes the selection reproducible across platforms.
+    gram = np.round(gram, 9)
 
     # Fast Cholesky greedy MAP-DPP maximization of log det(gram_S)
     cis = np.zeros((k, n), dtype=np.float64)

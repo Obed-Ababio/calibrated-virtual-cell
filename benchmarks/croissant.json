@@ -1,0 +1,305 @@
+{
+ "@context": {
+  "@language": "en",
+  "@vocab": "https://schema.org/",
+  "cr": "http://mlcommons.org/croissant/",
+  "sc": "https://schema.org/",
+  "dct": "http://purl.org/dc/terms/",
+  "citeAs": "cr:citeAs",
+  "conformsTo": "dct:conformsTo",
+  "data": {
+   "@id": "cr:data",
+   "@type": "@json"
+  },
+  "dataType": {
+   "@id": "cr:dataType",
+   "@type": "@vocab"
+  },
+  "extract": "cr:extract",
+  "field": "cr:field",
+  "fileObject": "cr:fileObject",
+  "recordSet": "cr:recordSet",
+  "source": "cr:source",
+  "column": "cr:column"
+ },
+ "@type": "sc:Dataset",
+ "conformsTo": "http://mlcommons.org/croissant/1.0",
+ "name": "primary-tissue-perturbation-benchmarks",
+ "version": "0.3.0",
+ "description": "Ceiling-anchored benchmarks for small-molecule perturbation prediction in primary human tissue: OP3 PBMC (6 lineages, 3 donors, 146 compounds), Ginkgo GDPx2 (4 primary solid tissues, 82 compounds) and GDPx1 A549 cross-assay control, with compound-disjoint CV folds and leave-one-donor/replicate-out noise ceilings.",
+ "license": "https://opensource.org/licenses/MIT",
+ "url": "https://github.com/Obed-Ababio/calibrated-virtual-cell",
+ "creator": {
+  "@type": "sc:Person",
+  "name": "Obed Ababio"
+ },
+ "citeAs": "Ababio, O. (2026). Virtual Cell Foundation Models Do Not Transfer to Primary Human Tissue. Preprint.",
+ "distribution": [
+  {
+   "@type": "cr:FileObject",
+   "@id": "op3_pbmc/op3_pseudobulk_lfc.npz",
+   "name": "op3_pbmc/op3_pseudobulk_lfc.npz",
+   "contentUrl": "benchmarks/op3_pbmc/op3_pseudobulk_lfc.npz",
+   "encodingFormat": "application/octet-stream",
+   "sha256": "ba0a9df7b8ccff2812867e986c8f920e137f274b26d665f8cf6e05b57494cbde",
+   "contentSize": "4946830 B"
+  },
+  {
+   "@type": "cr:FileObject",
+   "@id": "op3_pbmc/splits_and_ceiling.json",
+   "name": "op3_pbmc/splits_and_ceiling.json",
+   "contentUrl": "benchmarks/op3_pbmc/splits_and_ceiling.json",
+   "encodingFormat": "application/json",
+   "sha256": "3de58a1268fc1ea9f7594962de4cb42ab71842b11be09abce56de3553f364d66",
+   "contentSize": "40065 B"
+  },
+  {
+   "@type": "cr:FileObject",
+   "@id": "op3_pbmc/genes.json",
+   "name": "op3_pbmc/genes.json",
+   "contentUrl": "benchmarks/op3_pbmc/genes.json",
+   "encodingFormat": "application/json",
+   "sha256": "9197596f9d6d3993aed1a71e7e62e831c4005c3e19a1c6ad49b9463e1f9ea8ff",
+   "contentSize": "33628 B"
+  },
+  {
+   "@type": "cr:FileObject",
+   "@id": "op3_pbmc/prompts_op3.jsonl.gz",
+   "name": "op3_pbmc/prompts_op3.jsonl.gz",
+   "contentUrl": "benchmarks/op3_pbmc/prompts_op3.jsonl.gz",
+   "encodingFormat": "application/jsonlines+gzip",
+   "sha256": "37db1b1e9a0fe81e7d80034a1b7b59e05451ba8e54af76f78cd21407e5a201f9",
+   "contentSize": "175753 B"
+  },
+  {
+   "@type": "cr:FileObject",
+   "@id": "gdpx2_primary/gdpx2_lfc.npz",
+   "name": "gdpx2_primary/gdpx2_lfc.npz",
+   "contentUrl": "benchmarks/gdpx2_primary/gdpx2_lfc.npz",
+   "encodingFormat": "application/octet-stream",
+   "sha256": "dfc887f2f51a4e0f4ca824e6b677612f4d9e503b2dee3f0adca14857d145a7af",
+   "contentSize": "4043866 B"
+  },
+  {
+   "@type": "cr:FileObject",
+   "@id": "gdpx2_primary/splits_and_ceiling.json",
+   "name": "gdpx2_primary/splits_and_ceiling.json",
+   "contentUrl": "benchmarks/gdpx2_primary/splits_and_ceiling.json",
+   "encodingFormat": "application/json",
+   "sha256": "99cfa70076d9dc008336c2d89d0984ec8bc60335183911bb4592321265055c8e",
+   "contentSize": "21332 B"
+  },
+  {
+   "@type": "cr:FileObject",
+   "@id": "gdpx1_a549/gdpx1_a549_lfc.npz",
+   "name": "gdpx1_a549/gdpx1_a549_lfc.npz",
+   "contentUrl": "benchmarks/gdpx1_a549/gdpx1_a549_lfc.npz",
+   "encodingFormat": "application/octet-stream",
+   "sha256": "cf99e7e3d196337119b75a6a77b658cb034877f2bb9be95da485833b7e00c994",
+   "contentSize": "1750887 B"
+  },
+  {
+   "@type": "cr:FileObject",
+   "@id": "gdpx1_a549/splits_and_ceiling.json",
+   "name": "gdpx1_a549/splits_and_ceiling.json",
+   "contentUrl": "benchmarks/gdpx1_a549/splits_and_ceiling.json",
+   "encodingFormat": "application/json",
+   "sha256": "f91d8178097165c751682b2c18f1c7c04268247c247b8b54317af8e78523ac97",
+   "contentSize": "15283 B"
+  }
+ ],
+ "recordSet": [
+  {
+   "@type": "cr:RecordSet",
+   "@id": "op3_pbmc/conditions",
+   "name": "op3_pbmc conditions",
+   "description": "One record per (lineage, compound) condition; lfc_matrix row aligned to sample_keys.",
+   "field": [
+    {
+     "@type": "cr:Field",
+     "@id": "op3_pbmc/conditions/sample_keys",
+     "name": "sample_keys",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "op3_pbmc/op3_pseudobulk_lfc.npz"
+      },
+      "extract": {
+       "column": "sample_keys"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "op3_pbmc/conditions/sample_cell_types",
+     "name": "sample_cell_types",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "op3_pbmc/op3_pseudobulk_lfc.npz"
+      },
+      "extract": {
+       "column": "sample_cell_types"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "op3_pbmc/conditions/sample_compounds",
+     "name": "sample_compounds",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "op3_pbmc/op3_pseudobulk_lfc.npz"
+      },
+      "extract": {
+       "column": "sample_compounds"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "op3_pbmc/conditions/lfc_matrix",
+     "name": "lfc_matrix",
+     "dataType": "sc:Float",
+     "source": {
+      "fileObject": {
+       "@id": "op3_pbmc/op3_pseudobulk_lfc.npz"
+      },
+      "extract": {
+       "column": "lfc_matrix"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "@type": "cr:RecordSet",
+   "@id": "gdpx2_primary/conditions",
+   "name": "gdpx2_primary conditions",
+   "description": "One record per (lineage, compound) condition; lfc_matrix row aligned to sample_keys.",
+   "field": [
+    {
+     "@type": "cr:Field",
+     "@id": "gdpx2_primary/conditions/sample_keys",
+     "name": "sample_keys",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "gdpx2_primary/gdpx2_lfc.npz"
+      },
+      "extract": {
+       "column": "sample_keys"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "gdpx2_primary/conditions/sample_cell_types",
+     "name": "sample_cell_types",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "gdpx2_primary/gdpx2_lfc.npz"
+      },
+      "extract": {
+       "column": "sample_cell_types"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "gdpx2_primary/conditions/sample_compounds",
+     "name": "sample_compounds",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "gdpx2_primary/gdpx2_lfc.npz"
+      },
+      "extract": {
+       "column": "sample_compounds"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "gdpx2_primary/conditions/lfc_matrix",
+     "name": "lfc_matrix",
+     "dataType": "sc:Float",
+     "source": {
+      "fileObject": {
+       "@id": "gdpx2_primary/gdpx2_lfc.npz"
+      },
+      "extract": {
+       "column": "lfc_matrix"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "@type": "cr:RecordSet",
+   "@id": "gdpx1_a549/conditions",
+   "name": "gdpx1_a549 conditions",
+   "description": "One record per (lineage, compound) condition; lfc_matrix row aligned to sample_keys.",
+   "field": [
+    {
+     "@type": "cr:Field",
+     "@id": "gdpx1_a549/conditions/sample_keys",
+     "name": "sample_keys",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "gdpx1_a549/gdpx1_a549_lfc.npz"
+      },
+      "extract": {
+       "column": "sample_keys"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "gdpx1_a549/conditions/sample_cell_types",
+     "name": "sample_cell_types",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "gdpx1_a549/gdpx1_a549_lfc.npz"
+      },
+      "extract": {
+       "column": "sample_cell_types"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "gdpx1_a549/conditions/sample_compounds",
+     "name": "sample_compounds",
+     "dataType": "sc:Text",
+     "source": {
+      "fileObject": {
+       "@id": "gdpx1_a549/gdpx1_a549_lfc.npz"
+      },
+      "extract": {
+       "column": "sample_compounds"
+      }
+     }
+    },
+    {
+     "@type": "cr:Field",
+     "@id": "gdpx1_a549/conditions/lfc_matrix",
+     "name": "lfc_matrix",
+     "dataType": "sc:Float",
+     "source": {
+      "fileObject": {
+       "@id": "gdpx1_a549/gdpx1_a549_lfc.npz"
+      },
+      "extract": {
+       "column": "lfc_matrix"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
