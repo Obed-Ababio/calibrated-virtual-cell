@@ -50,7 +50,7 @@ python scripts/15b_anchor_design_stability_cpu.py
 
 ## GPU Experiments on a SLURM cluster (recommended)
 
-One clone, one setup, one submit: see [`slurm/README.md`](slurm/README.md). `bash slurm/setup_env.sh` then `bash slurm/run_all.sh` queues the positive control, the full LoRA grid (5 folds x 3 seeds x k in 8/16/32/64) and the STATE jobs, scores everything, and pushes a results branch. `bash slurm/selftest.sh` exercises the whole chain locally on CPU in under a minute.
+One command: `bash slurm/go.sh` (see [`slurm/START_HERE.md`](slurm/START_HERE.md) for a non-technical walkthrough, [`slurm/README.md`](slurm/README.md) for the details). `bash slurm/setup_env.sh` then `bash slurm/run_all.sh` queues the positive control, the full LoRA grid (5 folds x 3 seeds x k in 8/16/32/64) and the STATE jobs, scores everything, and pushes a results branch. `bash slurm/selftest.sh` exercises the whole chain locally on CPU in under a minute.
 
 ## GPU Experiments (RunPod, credit-safe)
 

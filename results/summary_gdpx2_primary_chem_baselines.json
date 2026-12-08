@@ -1,0 +1,1104 @@
+{
+ "bundle": "gdpx2_primary",
+ "n_rows": 3936,
+ "pooled_all_lineages": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0347,
+   "pearson_top50": 0.0283,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 3.2
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0677,
+   "pearson_top50": 0.0768,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 8.8
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0739,
+   "pearson_top50": 0.0924,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 10.5
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.055,
+   "pearson_top50": 0.0631,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 7.2
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1556,
+   "pearson_top50": 0.2229,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 25.4
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1284,
+   "pearson_top50": 0.176,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 20.1
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1428,
+   "pearson_top50": 0.2069,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 23.6
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1914,
+   "pearson_top50": 0.2631,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 30.0
+  }
+ ],
+ "pooled_active_q4": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0069,
+   "pearson_top50": 0.0087,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 1.0
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0169,
+   "pearson_top50": -0.0021,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": -0.2
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": -0.0136,
+   "pearson_top50": -0.0555,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": -6.3
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.042,
+   "pearson_top50": 0.0462,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 5.3
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1347,
+   "pearson_top50": 0.1477,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 16.8
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1332,
+   "pearson_top50": 0.1693,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 19.3
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.188,
+   "pearson_top50": 0.2154,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 24.5
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1861,
+   "pearson_top50": 0.2259,
+   "n_compounds": 31,
+   "ceiling_top50": 0.8775,
+   "pct_ceiling_top50": 25.7
+  }
+ ],
+ "lineage:human_aortic_smooth_muscle_cells": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0767,
+   "pearson_top50": 0.0908,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 9.9
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0734,
+   "pearson_top50": 0.0824,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 9.0
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0519,
+   "pearson_top50": 0.0673,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 7.3
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0408,
+   "pearson_top50": 0.0365,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 4.0
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.173,
+   "pearson_top50": 0.2377,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 25.9
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1496,
+   "pearson_top50": 0.1942,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 21.1
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1649,
+   "pearson_top50": 0.2656,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 28.9
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1794,
+   "pearson_top50": 0.2601,
+   "n_compounds": 82,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 28.3
+  }
+ ],
+ "lineage_active_q4:human_aortic_smooth_muscle_cells": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": -0.0352,
+   "pearson_top50": -0.0445,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": -4.8
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": -0.0505,
+   "pearson_top50": -0.0839,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": -9.1
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": -0.1203,
+   "pearson_top50": -0.1855,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": -20.2
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": -0.0646,
+   "pearson_top50": -0.0682,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": -7.4
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0679,
+   "pearson_top50": 0.0753,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 8.2
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0625,
+   "pearson_top50": 0.0959,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 10.4
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0961,
+   "pearson_top50": 0.1346,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 14.6
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1023,
+   "pearson_top50": 0.1528,
+   "n_compounds": 21,
+   "ceiling_top50": 0.9189,
+   "pct_ceiling_top50": 16.6
+  }
+ ],
+ "lineage:human_dermal_fibroblast": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.036,
+   "pearson_top50": 0.0353,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 3.9
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1007,
+   "pearson_top50": 0.1243,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 13.9
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.11,
+   "pearson_top50": 0.1366,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 15.3
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0986,
+   "pearson_top50": 0.1356,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 15.1
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1689,
+   "pearson_top50": 0.2447,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 27.3
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1587,
+   "pearson_top50": 0.2214,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 24.7
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1432,
+   "pearson_top50": 0.1904,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 21.3
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.2338,
+   "pearson_top50": 0.3128,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 34.9
+  }
+ ],
+ "lineage_active_q4:human_dermal_fibroblast": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": -0.0241,
+   "pearson_top50": -0.0912,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": -10.2
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": -0.0555,
+   "pearson_top50": -0.1472,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": -16.4
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": -0.0882,
+   "pearson_top50": -0.1894,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": -21.2
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": -0.0411,
+   "pearson_top50": -0.136,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": -15.2
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0751,
+   "pearson_top50": 0.1129,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 12.6
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0754,
+   "pearson_top50": 0.1204,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 13.4
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0946,
+   "pearson_top50": 0.1269,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 14.2
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0883,
+   "pearson_top50": 0.1058,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8952,
+   "pct_ceiling_top50": 11.8
+  }
+ ],
+ "lineage:human_epithelial_melanocytes": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0125,
+   "pearson_top50": 0.0187,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 2.2
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0605,
+   "pearson_top50": 0.0821,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 9.6
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0666,
+   "pearson_top50": 0.1006,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 11.7
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0451,
+   "pearson_top50": 0.0441,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 5.1
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1459,
+   "pearson_top50": 0.2194,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 25.6
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1125,
+   "pearson_top50": 0.1373,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 16.0
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1609,
+   "pearson_top50": 0.2284,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 26.6
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.2142,
+   "pearson_top50": 0.2777,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 32.3
+  }
+ ],
+ "lineage_active_q4:human_epithelial_melanocytes": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1327,
+   "pearson_top50": 0.1662,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 19.4
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1332,
+   "pearson_top50": 0.146,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 17.0
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0123,
+   "pearson_top50": -0.0112,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": -1.3
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0503,
+   "pearson_top50": 0.0922,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 10.7
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1764,
+   "pearson_top50": 0.2426,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 28.3
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1424,
+   "pearson_top50": 0.2054,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 23.9
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.2346,
+   "pearson_top50": 0.2944,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 34.3
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.2044,
+   "pearson_top50": 0.2849,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8585,
+   "pct_ceiling_top50": 33.2
+  }
+ ],
+ "lineage:human_skeletal_muscle_myoblasts": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0135,
+   "pearson_top50": -0.0318,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": -3.8
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0364,
+   "pearson_top50": 0.0184,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 2.2
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.067,
+   "pearson_top50": 0.065,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 7.8
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0355,
+   "pearson_top50": 0.0361,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 4.3
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1346,
+   "pearson_top50": 0.1897,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 22.6
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.0928,
+   "pearson_top50": 0.1512,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 18.1
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1023,
+   "pearson_top50": 0.1431,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 17.1
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1384,
+   "pearson_top50": 0.2017,
+   "n_compounds": 82,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 24.1
+  }
+ ],
+ "lineage_active_q4:human_skeletal_muscle_myoblasts": [
+  {
+   "k": 8,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 8,
+   "method": "Morgan_Ridge",
+   "pearson_all": -0.0717,
+   "pearson_top50": -0.0731,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": -8.7
+  },
+  {
+   "k": 8,
+   "method": "Tanimoto_kNN",
+   "pearson_all": -0.08,
+   "pearson_top50": -0.1334,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": -15.9
+  },
+  {
+   "k": 16,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 16,
+   "method": "Morgan_Ridge",
+   "pearson_all": -0.0643,
+   "pearson_top50": -0.1577,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": -18.8
+  },
+  {
+   "k": 16,
+   "method": "Tanimoto_kNN",
+   "pearson_all": -0.005,
+   "pearson_top50": -0.0331,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": -4.0
+  },
+  {
+   "k": 32,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 32,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.0495,
+   "pearson_top50": 0.004,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 0.5
+  },
+  {
+   "k": 32,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.073,
+   "pearson_top50": 0.0638,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 7.6
+  },
+  {
+   "k": 64,
+   "method": "AnchorMean_only",
+   "pearson_all": 0.0,
+   "pearson_top50": 0.0,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 0.0
+  },
+  {
+   "k": 64,
+   "method": "Morgan_Ridge",
+   "pearson_all": 0.1355,
+   "pearson_top50": 0.1498,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 17.9
+  },
+  {
+   "k": 64,
+   "method": "Tanimoto_kNN",
+   "pearson_all": 0.1465,
+   "pearson_top50": 0.1709,
+   "n_compounds": 21,
+   "ceiling_top50": 0.8376,
+   "pct_ceiling_top50": 20.4
+  }
+ ]
+}

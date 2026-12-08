@@ -49,7 +49,13 @@ class Benchmark:
 def load_benchmark(path: str | Path) -> Benchmark:
     path = Path(path)
     name = path.name
-    z = np.load(path / _LFC_FILES[name], allow_pickle=True)
+    lfc_file = path / _LFC_FILES.get(name, f"{name}_lfc.npz")
+    if not lfc_file.exists():
+        cands = sorted(path.glob("*_lfc.npz")) or sorted(path.glob("*.npz"))
+        if not cands:
+            raise FileNotFoundError(f"no *_lfc.npz bundle in {path}")
+        lfc_file = cands[0]
+    z = np.load(lfc_file, allow_pickle=True)
     meta = json.loads((path / "splits_and_ceiling.json").read_text())
     genes = json.loads((path / "genes.json").read_text()) if (path / "genes.json").exists() else [str(g) for g in z["gene_names"]]
     cts = [str(c) for c in z["cell_types"]]
@@ -61,8 +67,8 @@ def load_benchmark(path: str | Path) -> Benchmark:
     else:
         c = meta["replicate_noise_ceiling"]
         pick = lambda d, keys: next((float(d[k]) for k in keys if k in d), float("nan"))
-        c50 = {ct: pick(c[ct], ("lodo_top50", "replicate_2v1_pearson_delta_top50", "r12_top50")) for ct in c}
-        call = {ct: pick(c[ct], ("lodo_all", "replicate_2v1_pearson_delta_all", "r12_all")) for ct in c}
+        c50 = {ct: pick(c[ct], ("lodo_top50", "replicate_2v1_pearson_delta_top50", "r12_top50", "loro_top50")) for ct in c}
+        call = {ct: pick(c[ct], ("lodo_all", "lodo_all_3k", "replicate_2v1_pearson_delta_all", "r12_all", "loro_all_3k")) for ct in c}
     act_key = "sample_d12_activity_norm" if "sample_d12_activity_norm" in z else "sample_r12_activity_norm"
     return Benchmark(
         name=name,

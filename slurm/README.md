@@ -1,9 +1,17 @@
-# Running the GPU jobs on a SLURM cluster (collaborator guide)
+# Running the GPU jobs on a SLURM cluster
 
-Everything is one clone, one setup script, one submit command. Results come back as a git branch (small summaries)
-plus one tarball (large artifacts).
+**Non-technical collaborator: use [`START_HERE.md`](START_HERE.md) instead — it is three copy-paste lines.**
 
-## 1. Clone and configure (login node, ~5 min)
+The short version for everyone else:
+
+```bash
+git clone -b gpu-run-dec07 https://github.com/Obed-Ababio/calibrated-virtual-cell.git
+cd calibrated-virtual-cell && bash slurm/go.sh      # detects partition/gres, installs, rehearses, submits everything
+```
+
+`go.sh` is idempotent. The manual path below is for when you want to control the pieces.
+
+## 1. Clone and configure manually (login node, ~5 min)
 ```bash
 git clone -b gpu-run-dec07 https://github.com/Obed-Ababio/calibrated-virtual-cell.git
 cd calibrated-virtual-cell

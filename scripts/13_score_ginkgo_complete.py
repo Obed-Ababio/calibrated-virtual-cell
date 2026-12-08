@@ -224,11 +224,18 @@ def score_cellgemma_dataset(
         rng = np.random.default_rng(fidx + 100 * 64)
         anc_drugs = [cal_pool[j] for j in np.sort(rng.choice(len(cal_pool), size=min(64, len(cal_pool)), replace=False))]
         for ct in cts:
-            cal_y = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in cal_pool], axis=0)
+            # bundles may lack some (cell type, compound) pairs (e.g. Cellarity): restrict to present keys
+            cal_ct = [d for d in cal_pool if f"{ct}__{d}" in kmap]
+            anc_ct = [d for d in anc_drugs if f"{ct}__{d}" in kmap]
+            te_ct = [d for d in te_drugs if f"{ct}__{d}" in kmap]
+            if len(te_ct) < 3 or len(anc_ct) < 8:
+                continue
+            cal_y = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in cal_ct], axis=0)
             fmean = cal_y.mean(axis=0, keepdims=True)
-            anc_x = np.stack([rank_mat_saved[kmap[f"{ct}__{d}"]] for d in anc_drugs], axis=0)
-            anc_y = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in anc_drugs], axis=0)
+            anc_x = np.stack([rank_mat_saved[kmap[f"{ct}__{d}"]] for d in anc_ct], axis=0)
+            anc_y = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in anc_ct], axis=0)
             anc_y_res = anc_y - anc_y.mean(axis=0, keepdims=True)
+            te_drugs = te_ct
             te_x = np.stack([rank_mat_saved[kmap[f"{ct}__{d}"]] for d in te_drugs], axis=0)
             te_y_res = np.stack([lfc_true[kmap[f"{ct}__{d}"]] for d in te_drugs], axis=0) - fmean
             reg = Ridge(alpha=50.0, fit_intercept=False).fit(anc_x, anc_y_res)
