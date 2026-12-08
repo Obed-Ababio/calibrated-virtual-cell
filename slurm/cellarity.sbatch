@@ -6,7 +6,7 @@
 set -uo pipefail
 source slurm/_activate.sh
 python scripts/22_run_prompts_gpu.py --prompts benchmarks/cellarity_prompts_all.jsonl.gz \
-  --out "$SCRATCH_DIR/cellarity_cellgemma_bf16.rollouts.jsonl.gz" --num_rollouts 3 --max_new_tokens 1024 --batch_size 8 $DRY_FLAG
+  --out "$SCRATCH_DIR/cellarity_cellgemma_bf16.rollouts.jsonl.gz" --num_rollouts 3 --max_new_tokens 1024 --batch_size "${SLURM_GEN_BATCH:-8}" $DRY_FLAG
 for b in cellarity_primary cellarity_lines; do
   python scripts/22b_score_prompt_rollouts.py --rollouts "$SCRATCH_DIR/cellarity_cellgemma_bf16.rollouts.jsonl.gz" \
     --bundle "benchmarks/$b" --tag "$b" --out "results/summary_${b}_cellgemma.json"

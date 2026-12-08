@@ -10,4 +10,4 @@ K_VALUES="${K_VALUES:-8,16,32,64}"; TARGET_FORMAT="${TARGET_FORMAT:-up_then_down
 OUT="$SCRATCH_DIR/lora_${TARGET_FORMAT}"; mkdir -p "$OUT"
 echo "shard fold=$FOLD seed=$SEED k=$K_VALUES format=$TARGET_FORMAT -> $OUT"; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || echo "no nvidia-smi"
 python scripts/16_lora_finetune_cellgemma_gpu.py --k_values "$K_VALUES" --folds "$FOLD" --seed "$SEED" \
-  --target_format "$TARGET_FORMAT" --skip_logit_prior --gen_batch_size 8 --output_dir "$OUT" $DRY_FLAG
+  --target_format "$TARGET_FORMAT" --skip_logit_prior --gen_batch_size "${SLURM_GEN_BATCH:-8}" --output_dir "$OUT" $DRY_FLAG

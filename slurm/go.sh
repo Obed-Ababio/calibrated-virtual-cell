@@ -14,11 +14,21 @@ if [ ! -f slurm/cluster.env ]; then
   PART=$(sinfo -h -o '%P %G' 2>/dev/null | awk '$2 ~ /gpu/ {gsub(/\*/,"",$1); print $1; exit}')
   GRES=$(sinfo -h -o '%G' 2>/dev/null | grep -o 'gpu:[^ ,()]*' | head -1 | sed 's/:[0-9]*$//')
   [ -n "${PART:-}" ] || PART=$(sinfo -h -o '%P' 2>/dev/null | head -1 | tr -d '*')
-  [ -n "${GRES:-}" ] && GRES="${GRES}:1" || GRES="gpu:1"
+  # Prefer GPUs with >= 40 GB. If the cluster advertises them as node FEATURES (gpu:l40s etc.) rather than
+  # gres, use the --gpus + --constraint style instead.
+  FEATS=$(sinfo -h -o '%f' 2>/dev/null | tr ',' '\n' | grep -oi 'gpu:[a-z0-9_]*' | sort -u)
+  BIG=$(echo "$FEATS" | grep -Ei 'l40s|a40|a100|h100|a6000|l40|rtx_6000' | paste -sd'|' -)
+  if [ -n "$BIG" ]; then
+    GPUREQ="--gpus=1 --constraint=${BIG}"
+  elif [ -n "${GRES:-}" ]; then
+    GPUREQ="--gres=${GRES}:1"
+  else
+    GPUREQ="--gres=gpu:1"
+  fi
   ACCT=$(sacctmgr -nP show assoc user="$USER" format=account 2>/dev/null | head -1)
-  sed -e "s|^SLURM_PARTITION=.*|SLURM_PARTITION=${PART}|" -e "s|^SLURM_GRES=.*|SLURM_GRES=${GRES}|" \
+  sed -e "s|^SLURM_PARTITION=.*|SLURM_PARTITION=${PART}|" -e "s|^SLURM_GPU_REQ=.*|SLURM_GPU_REQ=\"${GPUREQ}\"|" \
       -e "s|^SLURM_ACCOUNT=.*|SLURM_ACCOUNT=${ACCT}|" slurm/cluster.env.example > slurm/cluster.env
-  say "    detected: partition=${PART}  gres=${GRES}  account=${ACCT:-none}"
+  say "    detected: partition=${PART}  gpus=${GPUREQ}  account=${ACCT:-none}"
   echo "    (if a job is later rejected for a bad partition/account, edit slurm/cluster.env and re-run this script)"
 fi
 source slurm/cluster.env
