@@ -44,9 +44,16 @@ else
   fi
 fi
 python -V || { echo "no working python after setup"; exit 1; }
-pip install -q -U pip
-pip install -q -r requirements.txt peft datasets pytest
-pip install -q arc-state cell-load 2>/dev/null || echo ">> arc-state not installed (STATE jobs will be skipped unless you install it)"
+echo "    downloading ~3 GB of packages - this is the slow part, progress is shown below"
+pip install -U pip 2>&1 | grep -E "Successfully|ERROR" || true
+# --progress-bar on + unbuffered so the screen keeps moving; otherwise this looks frozen for ~10 min
+pip install --progress-bar on -r requirements.txt peft datasets pytest 2>&1 \
+  | stdbuf -oL grep -E "Collecting|Downloading|Installing collected|Successfully installed|ERROR" \
+  | stdbuf -oL cut -c1-100
+PIP_RC=${PIPESTATUS[0]}
+[ "$PIP_RC" = 0 ] || { echo "package install failed (exit $PIP_RC)"; exit 1; }
+pip install -q arc-state cell-load 2>/dev/null && echo "    arc-state installed (STATE jobs enabled)" \
+  || echo "    arc-state not available - the STATE jobs will skip themselves, everything else runs"
 python -c "import torch; print('torch', torch.__version__, 'cuda build:', torch.version.cuda)"
 mkdir -p "$SCRATCH_DIR" "$HF_HOME_DIR"
 echo ">> Hugging Face login (your own token; you must have accepted the terms at huggingface.co/google/cellgemma-e4b and huggingface.co/datasets/vevotx/Tahoe-100M)"
