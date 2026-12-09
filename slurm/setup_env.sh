@@ -29,11 +29,16 @@ if [ -n "${VENV_DIR:-}" ]; then
   source "$VENV_DIR/bin/activate"
 else
   command -v mamba >/dev/null && CONDA=mamba || CONDA=conda
-  eval "$($CONDA shell.bash hook)"
-  $CONDA env list | grep -q "^$CONDA_ENV " || $CONDA create -y -n "$CONDA_ENV" python=3.11
-  $CONDA activate "$CONDA_ENV"
+  $CONDA env list 2>/dev/null | grep -q "^$CONDA_ENV " || $CONDA create -y -n "$CONDA_ENV" python=3.11
+  if ! cvc_activate_env "$CONDA_ENV"; then
+    echo "    could not activate the '$CONDA_ENV' environment - switching to a plain python venv instead"
+    VENV_DIR="$SCRATCH_DIR/venv"
+    sed -i.bak "s%^VENV_DIR=.*%VENV_DIR=$VENV_DIR%" slurm/cluster.env && rm -f slurm/cluster.env.bak
+    mkdir -p "$(dirname "$VENV_DIR")"; [ -d "$VENV_DIR" ] || python3 -m venv "$VENV_DIR"
+    source "$VENV_DIR/bin/activate"
+  fi
 fi
-python -V
+python -V || { echo "no working python after setup"; exit 1; }
 pip install -q -U pip
 pip install -q -r requirements.txt peft datasets pytest
 pip install -q arc-state cell-load 2>/dev/null || echo ">> arc-state not installed (STATE jobs will be skipped unless you install it)"

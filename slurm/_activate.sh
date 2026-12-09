@@ -3,8 +3,8 @@ cd "$REPO_DIR"; source slurm/cluster.env
 source slurm/_modules.sh
 if [ -n "${VENV_DIR:-}" ]; then
   source "$VENV_DIR/bin/activate"
-elif command -v conda >/dev/null 2>&1; then
-  eval "$(conda shell.bash hook)"; conda activate "$CONDA_ENV"
+elif command -v conda >/dev/null 2>&1 || command -v mamba >/dev/null 2>&1; then
+  cvc_activate_env "$CONDA_ENV" || { echo "ERROR: could not activate conda env '$CONDA_ENV'" >&2; exit 1; }
 else
   echo "ERROR: neither VENV_DIR nor conda is available on this node (MODULES='${MODULES:-}')" >&2; exit 1
 fi
