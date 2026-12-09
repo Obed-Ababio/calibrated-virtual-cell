@@ -53,9 +53,25 @@ pip install -q arc-state cell-load 2>/dev/null && echo "    arc-state installed 
   || echo "    arc-state not available - the STATE jobs will skip themselves, everything else runs"
 python -c "import torch; print('torch', torch.__version__, 'cuda build:', torch.version.cuda)"
 mkdir -p "$SCRATCH_DIR" "$HF_HOME_DIR"
-echo ">> Hugging Face login (your own token; you must have accepted the terms at huggingface.co/google/cellgemma-e4b and huggingface.co/datasets/vevotx/Tahoe-100M)"
-HF_HOME="$HF_HOME_DIR" huggingface-cli login || true
-HF_HOME="$HF_HOME_DIR" python -c "from huggingface_hub import HfApi; a=HfApi(); a.repo_info('google/cellgemma-e4b'); print('CellGemma access OK')"
+if [ -n "${HF_TOKEN:-}" ]; then
+  echo ">> Using the HF_TOKEN already set in your environment (no login prompt)"
+  HF_HOME="$HF_HOME_DIR" huggingface-cli login --token "$HF_TOKEN" >/dev/null 2>&1 || true
+else
+  echo ">> Hugging Face login. Paste your token at the prompt (the screen stays blank while you paste)."
+  echo "   You need an account, and must have clicked 'Agree and access' on BOTH:"
+  echo "     https://huggingface.co/google/cellgemma-e4b"
+  echo "     https://huggingface.co/datasets/vevotx/Tahoe-100M"
+  echo "   Token: https://huggingface.co/settings/tokens  (type: Read).  Answer 'n' to the git-credential question."
+  HF_HOME="$HF_HOME_DIR" huggingface-cli login || true
+fi
+HF_HOME="$HF_HOME_DIR" python - <<'PYCHK' || { echo "
+>> Model access check FAILED. Open the two links above, click 'Agree and access' on each, then re-run this script."; exit 1; }
+from huggingface_hub import HfApi
+a = HfApi()
+a.repo_info("google/cellgemma-e4b")
+a.repo_info("vevotx/Tahoe-100M", repo_type="dataset")
+print("    model + dataset access OK")
+PYCHK
 pytest -q tests
 echo ">> setup complete."
 echo "   python env : ${VENV_DIR:-$CONDA_ENV}"

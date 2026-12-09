@@ -31,6 +31,9 @@ rehearses the pipeline, and submits every job.
 press Enter. (The screen stays blank while you paste — that is normal, it hides the token.) If it asks
 "Add token as git credential?", answer **n**.
 
+*If Obed sent you a token instead*, skip the browser preparation entirely and run this before `go.sh`:
+`export HF_TOKEN=the_token_he_sent` — there will then be no prompt at all.
+
 The first run takes about 10 minutes before it finishes submitting. After that it prints **DONE**.
 
 ## Step 3 — Wait
