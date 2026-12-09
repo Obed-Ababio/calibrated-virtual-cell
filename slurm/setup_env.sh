@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 [ -f slurm/cluster.env ] || { cp slurm/cluster.env.example slurm/cluster.env; echo ">> created slurm/cluster.env - edit partition/account/gres, then re-run"; exit 1; }
 source slurm/cluster.env
 source slurm/_modules.sh
+source slurm/_scratch.sh        # resolves SCRATCH_DIR / HF_HOME_DIR and redirects pip+conda caches off home
 
 # Pick an environment manager. Order: explicit VENV_DIR -> conda/mamba (loading a module if needed) -> venv.
 if [ -z "${VENV_DIR:-}" ] && ! command -v conda >/dev/null 2>&1 && ! command -v mamba >/dev/null 2>&1; then
@@ -29,7 +30,11 @@ if [ -n "${VENV_DIR:-}" ]; then
   source "$VENV_DIR/bin/activate"
 else
   command -v mamba >/dev/null && CONDA=mamba || CONDA=conda
-  $CONDA env list 2>/dev/null | grep -q "^$CONDA_ENV " || $CONDA create -y -n "$CONDA_ENV" python=3.11
+  # Build the environment BY PREFIX on scratch. A named env goes to home/project, whose quota PyTorch exceeds.
+  ENV_PREFIX="$SCRATCH_DIR/conda_env"
+  [ -x "$ENV_PREFIX/bin/python" ] || $CONDA create -y -p "$ENV_PREFIX" python=3.11
+  CONDA_ENV="$ENV_PREFIX"
+  sed -i.bak "s%^CONDA_ENV=.*%CONDA_ENV=$ENV_PREFIX%" slurm/cluster.env && rm -f slurm/cluster.env.bak
   if ! cvc_activate_env "$CONDA_ENV"; then
     echo "    could not activate the '$CONDA_ENV' environment - switching to a plain python venv instead"
     VENV_DIR="$SCRATCH_DIR/venv"
@@ -48,4 +53,8 @@ echo ">> Hugging Face login (your own token; you must have accepted the terms at
 HF_HOME="$HF_HOME_DIR" huggingface-cli login || true
 HF_HOME="$HF_HOME_DIR" python -c "from huggingface_hub import HfApi; a=HfApi(); a.repo_info('google/cellgemma-e4b'); print('CellGemma access OK')"
 pytest -q tests
-echo ">> setup complete. Next: bash slurm/run_all.sh"
+echo ">> setup complete."
+echo "   python env : ${VENV_DIR:-$CONDA_ENV}"
+echo "   big files  : $SCRATCH_DIR"
+echo "   model cache: $HF_HOME_DIR"
+echo ">> Next: bash slurm/run_all.sh"

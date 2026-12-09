@@ -9,6 +9,14 @@ die() { printf '\n\033[31mSTOPPED: %s\033[0m\n' "$*" >&2; exit 1; }
 
 say "1/5  Checking the cluster"
 command -v sbatch >/dev/null || die "This machine has no SLURM ('sbatch' not found). Run this on the cluster's login node, not your laptop."
+WANT_VER=$(awk -F= '/^CVC_CONF_VERSION=/{print $2; exit}' slurm/cluster.env.example)
+if [ -f slurm/cluster.env ]; then
+  HAVE_VER=$(awk -F= '/^CVC_CONF_VERSION=/{print $2; exit}' slurm/cluster.env)
+  if [ "${HAVE_VER:-0}" != "$WANT_VER" ]; then
+    mv slurm/cluster.env "slurm/cluster.env.old.$$"
+    say "    settings file was out of date (v${HAVE_VER:-0} -> v$WANT_VER); regenerating. Old copy: slurm/cluster.env.old.$$"
+  fi
+fi
 if [ ! -f slurm/cluster.env ]; then
   # --- known-cluster presets (exact settings beat auto-detection) ---
   CLUSTER=$(scontrol show config 2>/dev/null | awk -F= '/ClusterName/{gsub(/ /,"",$2); print $2}')
@@ -52,6 +60,10 @@ if [ ! -f slurm/cluster.env ]; then
 fi
 source slurm/cluster.env
 
+for stale in "$HOME/project/conda_envs/cvc" "$HOME/.conda/envs/cvc"; do
+  [ -d "$stale" ] && echo "    NOTE: an older environment is using space at $stale
+          once the jobs are running you can reclaim it with:  rm -rf '$stale'"
+done
 say "2/5  Installing software (first run only, ~10 minutes)"
 if [ ! -f "$SCRATCH_DIR/.env_ready" ]; then
   bash slurm/setup_env.sh || die "setup failed - send the messages above to Obed"
