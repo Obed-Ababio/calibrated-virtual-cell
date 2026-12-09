@@ -4,13 +4,36 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f slurm/cluster.env ] || { cp slurm/cluster.env.example slurm/cluster.env; echo ">> created slurm/cluster.env - edit partition/account/gres, then re-run"; exit 1; }
 source slurm/cluster.env
+source slurm/_modules.sh
+
+# Pick an environment manager. Order: explicit VENV_DIR -> conda/mamba (loading a module if needed) -> venv.
+if [ -z "${VENV_DIR:-}" ] && ! command -v conda >/dev/null 2>&1 && ! command -v mamba >/dev/null 2>&1; then
+  if type module >/dev/null 2>&1; then
+    for m in miniconda anaconda Anaconda3 Miniconda3 miniforge mambaforge; do
+      module load "$m" >/dev/null 2>&1 && command -v conda >/dev/null 2>&1 && {
+        MODULES="${MODULES:+$MODULES }$m"
+        sed -i.bak "s%^MODULES=.*%MODULES=\"$MODULES\"%" slurm/cluster.env && rm -f slurm/cluster.env.bak
+        echo "    using conda from module '$m' (saved to slurm/cluster.env)"; break; }
+    done
+  fi
+fi
+if [ -z "${VENV_DIR:-}" ] && ! command -v conda >/dev/null 2>&1 && ! command -v mamba >/dev/null 2>&1; then
+  VENV_DIR="$SCRATCH_DIR/venv"
+  sed -i.bak "s%^VENV_DIR=.*%VENV_DIR=$VENV_DIR%" slurm/cluster.env && rm -f slurm/cluster.env.bak
+  echo "    no conda on this cluster - using a plain python venv at $VENV_DIR (saved to slurm/cluster.env)"
+fi
+
 if [ -n "${VENV_DIR:-}" ]; then
-  python3 -m venv "$VENV_DIR"; source "$VENV_DIR/bin/activate"
+  mkdir -p "$(dirname "$VENV_DIR")"
+  [ -d "$VENV_DIR" ] || python3 -m venv "$VENV_DIR" || { echo "python3 -m venv failed; try 'module load Python' first"; exit 1; }
+  source "$VENV_DIR/bin/activate"
 else
   command -v mamba >/dev/null && CONDA=mamba || CONDA=conda
+  eval "$($CONDA shell.bash hook)"
   $CONDA env list | grep -q "^$CONDA_ENV " || $CONDA create -y -n "$CONDA_ENV" python=3.11
-  eval "$($CONDA shell.bash hook)"; $CONDA activate "$CONDA_ENV"
+  $CONDA activate "$CONDA_ENV"
 fi
+python -V
 pip install -q -U pip
 pip install -q -r requirements.txt peft datasets pytest
 pip install -q arc-state cell-load 2>/dev/null || echo ">> arc-state not installed (STATE jobs will be skipped unless you install it)"
