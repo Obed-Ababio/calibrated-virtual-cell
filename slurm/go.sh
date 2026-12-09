@@ -10,6 +10,23 @@ die() { printf '\n\033[31mSTOPPED: %s\033[0m\n' "$*" >&2; exit 1; }
 say "1/5  Checking the cluster"
 command -v sbatch >/dev/null || die "This machine has no SLURM ('sbatch' not found). Run this on the cluster's login node, not your laptop."
 if [ ! -f slurm/cluster.env ]; then
+  # --- known-cluster presets (exact settings beat auto-detection) ---
+  CLUSTER=$(scontrol show config 2>/dev/null | awk -F= '/ClusterName/{gsub(/ /,"",$2); print $2}')
+  case "$CLUSTER" in
+    bouchet)   # Yale YCRC Bouchet: gpu = 2-day batch, 32 GPUs/user, L40S+A40 are 48 GB
+      PRESET_PART=gpu; PRESET_GPU='--gpus=1 --constraint=gpu:l40s|gpu:a40'; PRESET_CPUFLAG=--cpus-per-gpu; PRESET_TIME=2-00:00:00 ;;
+    mccleary|grace)  # Yale YCRC: gpu = 1-day, a100 80 GB
+      PRESET_PART=gpu; PRESET_GPU='--gpus=a100:1'; PRESET_CPUFLAG=--cpus-per-gpu; PRESET_TIME=1-00:00:00 ;;
+    hopper)
+      PRESET_PART=gpu; PRESET_GPU='--gpus=h200:1'; PRESET_CPUFLAG=--cpus-per-gpu; PRESET_TIME=2-00:00:00 ;;
+  esac
+  if [ -n "${PRESET_PART:-}" ]; then
+    ACCT=$(sacctmgr -nP show assoc user="$USER" format=account 2>/dev/null | head -1)
+    sed -e "s%^SLURM_PARTITION=.*%SLURM_PARTITION=${PRESET_PART}%" -e "s%^SLURM_GPU_REQ=.*%SLURM_GPU_REQ=\"${PRESET_GPU}\"%" \
+        -e "s%^SLURM_CPUS_FLAG=.*%SLURM_CPUS_FLAG=\"${PRESET_CPUFLAG}\"%" -e "s%^SLURM_TIME_GPU=.*%SLURM_TIME_GPU=${PRESET_TIME}%" \
+        -e "s%^SLURM_ACCOUNT=.*%SLURM_ACCOUNT=${ACCT}%" slurm/cluster.env.example > slurm/cluster.env
+    say "    recognised cluster '${CLUSTER}': partition=${PRESET_PART}  ${PRESET_GPU}  time=${PRESET_TIME}"
+  else
   # auto-detect a GPU partition and the gres string from sinfo
   PART=$(sinfo -h -o '%P %G' 2>/dev/null | awk '$2 ~ /gpu/ {gsub(/\*/,"",$1); print $1; exit}')
   GRES=$(sinfo -h -o '%G' 2>/dev/null | grep -o 'gpu:[^ ,()]*' | head -1 | sed 's/:[0-9]*$//')
@@ -26,9 +43,10 @@ if [ ! -f slurm/cluster.env ]; then
     GPUREQ="--gres=gpu:1"
   fi
   ACCT=$(sacctmgr -nP show assoc user="$USER" format=account 2>/dev/null | head -1)
-  sed -e "s|^SLURM_PARTITION=.*|SLURM_PARTITION=${PART}|" -e "s|^SLURM_GPU_REQ=.*|SLURM_GPU_REQ=\"${GPUREQ}\"|" \
-      -e "s|^SLURM_ACCOUNT=.*|SLURM_ACCOUNT=${ACCT}|" slurm/cluster.env.example > slurm/cluster.env
+  sed -e "s%^SLURM_PARTITION=.*%SLURM_PARTITION=${PART}%" -e "s%^SLURM_GPU_REQ=.*%SLURM_GPU_REQ=\"${GPUREQ}\"%" \
+      -e "s%^SLURM_ACCOUNT=.*%SLURM_ACCOUNT=${ACCT}%" slurm/cluster.env.example > slurm/cluster.env
   say "    detected: partition=${PART}  gpus=${GPUREQ}  account=${ACCT:-none}"
+  fi
   echo "    (if a job is later rejected for a bad partition/account, edit slurm/cluster.env and re-run this script)"
 fi
 source slurm/cluster.env
