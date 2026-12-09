@@ -44,14 +44,11 @@ else
   fi
 fi
 python -V || { echo "no working python after setup"; exit 1; }
-echo "    downloading ~3 GB of packages - this is the slow part, progress is shown below"
-pip install -U pip 2>&1 | grep -E "Successfully|ERROR" || true
-# --progress-bar on + unbuffered so the screen keeps moving; otherwise this looks frozen for ~10 min
-pip install --progress-bar on -r requirements.txt peft datasets pytest 2>&1 \
-  | stdbuf -oL grep -E "Collecting|Downloading|Installing collected|Successfully installed|ERROR" \
-  | stdbuf -oL cut -c1-100
-PIP_RC=${PIPESTATUS[0]}
-[ "$PIP_RC" = 0 ] || { echo "package install failed (exit $PIP_RC)"; exit 1; }
+echo "    downloading ~3 GB of packages - the slow step (~10 min). Progress bars below mean it is working."
+pip install -U pip || true
+# progress bars visible on purpose: a silent install looks like a hang
+pip install --progress-bar on -r requirements.txt peft datasets pytest \
+  || { echo "package install failed"; exit 1; }
 pip install -q arc-state cell-load 2>/dev/null && echo "    arc-state installed (STATE jobs enabled)" \
   || echo "    arc-state not available - the STATE jobs will skip themselves, everything else runs"
 python -c "import torch; print('torch', torch.__version__, 'cuda build:', torch.version.cuda)"
