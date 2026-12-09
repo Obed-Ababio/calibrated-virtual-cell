@@ -59,6 +59,8 @@ if [ ! -f slurm/cluster.env ]; then
   echo "    (if a job is later rejected for a bad partition/account, edit slurm/cluster.env and re-run this script)"
 fi
 source slurm/cluster.env
+source slurm/_modules.sh     # makes `module`/conda usable here, not just inside setup_env.sh
+source slurm/_scratch.sh     # resolves SCRATCH_DIR/HF_HOME_DIR if cluster.env leaves them blank
 
 for stale in "$HOME/project/conda_envs/cvc" "$HOME/.conda/envs/cvc"; do
   [ -d "$stale" ] && echo "    NOTE: an older environment is using space at $stale
@@ -67,13 +69,19 @@ done
 say "2/5  Installing software (first run only, ~10 minutes)"
 if [ ! -f "$SCRATCH_DIR/.env_ready" ]; then
   bash slurm/setup_env.sh || die "setup failed - send the messages above to Obed"
-  mkdir -p "$SCRATCH_DIR"; touch "$SCRATCH_DIR/.env_ready"
+  source slurm/cluster.env   # setup_env.sh writes CONDA_ENV / VENV_DIR / SCRATCH_DIR back into it
+  source slurm/_scratch.sh
+  mkdir -p "$SCRATCH_DIR" && touch "$SCRATCH_DIR/.env_ready"
 else
   echo "    already installed, skipping"
 fi
 
 say "3/5  Checking model access"
-if [ -n "${VENV_DIR:-}" ]; then source "$VENV_DIR/bin/activate"; else eval "$(conda shell.bash hook)"; conda activate "$CONDA_ENV"; fi
+if [ -n "${VENV_DIR:-}" ]; then
+  source "$VENV_DIR/bin/activate"
+else
+  cvc_activate_env "$CONDA_ENV" || die "could not activate the python environment at '$CONDA_ENV'"
+fi
 HF_HOME="$HF_HOME_DIR" python -c "
 from huggingface_hub import HfApi
 a = HfApi()
